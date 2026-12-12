@@ -1,0 +1,29 @@
+#quy{background:linear-gradient(0deg,#020414de 22%,transparent 76%);place-items:center}
+#quy article{width:min(81vw,1320px);max-height:81dvh;overflow:auto;font-variant-numeric:tabular-nums}
+#quy article:before{display:none}
+#quy h2{font-size:clamp(34px,min(4.4vw,7.6vh),76px);margin:0}
+#quy h2 em{color:#ffd59c}
+.stats{display:flex;margin:4.4vh 0 5vh;gap:0}
+.stats div{padding:0 4vw;border-left:1px solid #b3c4ff38}
+.stats div:first-child{padding-left:0;border:0}
+.stats dt{color:#bcc5df;font-weight:500;font-size:clamp(13px,1.1vw,17px)}
+.stats dd{margin:5px 0 0;font:600 clamp(25px,2.75vw,48px)/1.1 Space,Arial;letter-spacing:-.04em}
+#win{color:#55efbc}#dd{color:#ff818e}
+.fund-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.fund-head strong{font-size:clamp(16px,1.4vw,23px)}
+#fund-status{color:#b8c2dc;font-size:12px}
+#plot{position:relative;height:clamp(210px,39dvh,510px);touch-action:none;cursor:crosshair;outline-offset:-2px}
+#chart{display:block;font:12px "Segoe UI",Arial;color:#a8b3cc}
+#detail{position:absolute;pointer-events:none;background:#0c152af5;border:1px solid #b2c8ff44;box-shadow:0 5px 24px #01061bcc;padding:11px 14px;border-radius:10px;font-size:12px;line-height:1.7;color:#c3cee5}
+#detail b{display:block;font-size:14px;color:white}
+@media(max-width:920px){
+ #quy article{width:84vw;max-height:79dvh}
+ #quy h2{font-size:min(6.7vw,40px);max-width:70%}
+ #quy h2 em{display:block}
+ .stats{margin:5dvh 0;justify-content:space-between}
+ .stats div{padding:0 0 0 4vw}
+ .stats dd{font-size:clamp(18px,5.4vw,28px)}
+ #plot{height:39dvh;min-height:190px}
+ #chart,#fund-status{font-size:10px}
+}
+@media(max-height:550px){.stats{margin:2vh 0}#quy h2{font-size:25px}#quy h2 em{display:inline}#plot{min-height:140px}}
