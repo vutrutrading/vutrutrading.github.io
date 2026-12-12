@@ -56,29 +56,51 @@ function route(p){
  const shift=smooth((u-.65)/.35);
  return {first,second:[.29,.34,blue[2]/44*smooth((u-.8)/.2)],cx:x-.17*shift,cy:y-.25*shift,travel,speed}
 }
+// Solar System Scope texture maps, CC BY 4.0. See planet-credits.txt.
+const maps=['2k_earth_daymap.jpg','2k_mars.jpg','2k_earth_clouds.jpg'].map(url=>{
+ const img=new Image();
+ img.decoding='async';
+ img.onload=()=>{if(reduce&&draw)paint()};
+ img.src=url;
+ return img
+});
 if(gl){
  const renderer=new THREE.WebGLRenderer({canvas:screen,context:gl,alpha:true,antialias:true});
  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(52,1,.01,1000);
  const noise=new Uint8Array(256*256);for(let i=0;i<noise.length;i++)noise[i]=random()*255;
  const map=new THREE.DataTexture(noise,256,256,THREE.RedFormat);
  map.wrapS=map.wrapT=THREE.RepeatWrapping;map.minFilter=map.magFilter=THREE.LinearFilter;map.needsUpdate=true;
+ const surfaces=maps.map(img=>{
+  const surface=new THREE.Texture(img);
+  surface.wrapS=THREE.RepeatWrapping;
+  surface.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
+  img.addEventListener('load',()=>{surface.needsUpdate=true;if(reduce)paint()});
+  return surface
+ });
  function world(blue,fund=false){
  const group=new THREE.Group();scene.add(group);
- const uniforms={tex:{value:map},t:{value:0},blue:{value:blue?1:0},fund:{value:fund?1:0}};
+ const uniforms={surface:{value:surfaces[fund?1:0]},cloudMap:{value:surfaces[2]},tex:{value:map},t:{value:0},blue:{value:blue?1:0},fund:{value:fund?1:0}};
  const vs=`varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
  const sphere=new THREE.Mesh(new THREE.SphereGeometry(1,112,80),new THREE.ShaderMaterial({uniforms,vertexShader:vs,fragmentShader:`
- varying vec3 v;uniform sampler2D tex;uniform float t,blue,fund;
+ varying vec3 v;uniform sampler2D tex,surface,cloudMap;uniform float t,blue,fund;
  float n(vec2 p){return texture2D(tex,p/256.).r-.5;}
  float fb(vec2 p){return n(p)*.56+n(p*2.13)*.25+n(p*4.3)*.12+n(p*8.7)*.07;}
  void main(){
  vec3 N=normalize(v);
  vec3 col;
  if(blue>.5){
-  vec2 q=vec2(atan(N.x,N.z)+t*.018,N.y);
-  float f=fb(q*vec2(5.,15.));
-  float sea=fb(q*4.+f)+.28*fb(q*23.);
-  vec3 ocean=mix(vec3(.018,.12,.31),vec3(.17,.68,.85),smoothstep(-.24,.23,sea));
-  col=mix(ocean,vec3(.84,.96,1.),smoothstep(.08,.34,sea+.18*f));
+  float u=atan(N.x,N.z)/6.2831853;
+  float vlat=asin(clamp(N.y,-1.,1.))/3.14159265+.5;
+  vec2 uv=vec2(u+mix(.78,.328,fund)-t*mix(.010,.012,fund),vlat);
+  vec3 rock=texture2D(surface,uv).rgb;
+  if(fund>.5){
+   col=max(vec3(0.),(rock-vec3(.55,.32,.21))*1.48+vec3(.66,.285,.155));
+  }else{
+   float ocean=smoothstep(.01,.11,rock.b-rock.r);
+   col=rock*mix(vec3(1.24,1.29,1.16),vec3(.50,1.02,1.40),ocean);
+   float clouds=texture2D(cloudMap,uv-vec2(t*.0014,0.)).r;
+   col=mix(col,vec3(1.05,1.12,1.2),smoothstep(.1,.91,clouds)*.92);
+  }
  }else{
   // Rotate the surface coordinates around the local polar axis. Lighting stays in place.
   float theta=t*.17;
@@ -100,15 +122,16 @@ if(gl){
   col=mix(col,swirl,storm*.91);
  }
  vec3 L=normalize(vec3(mix(-.82,.86,blue),.73,.16));
+ if(blue>.5)L=normalize(vec3(mix(.63,-.83,fund),.61,.47));
  float light=max(dot(N,L),0.);
  float rim=pow(1.-max(0.,N.z),3.);
  vec3 air=mix(vec3(1.,.66,.34),vec3(.25,.73,1.),blue);
  vec3 c=col*(.046+.99*pow(light,.72))+vec3(.012,.018,.046)+air*rim*(.11+light*1.45);
  if(blue<.5){float shadow=smoothstep(.005,.025,abs(N.y+.42*N.z-.09));c*=.6+.4*shadow;}
- if(fund>.5){
-  float clouds=fb(vec2(atan(N.x,N.z)+t*.086,N.y)*vec2(6.,11.));
-  vec3 haze=mix(vec3(.24,.09,.48),vec3(1.,.55,.38),smoothstep(-.23,.28,clouds+.2*N.y));
-  c=haze*(.08+light*.93)+vec3(.58,.32,1.)*rim*(.18+light*1.8);
+ if(blue>.5){
+  vec3 edge=mix(vec3(.22,.67,1.),vec3(1.,.43,.2),fund);
+  float day=smoothstep(-.32,.65,dot(N,L));
+  c=col*(.065+day*.51+.43*light)+vec3(.008,.012,.036)+edge*rim*(.13+light*.75);
  }
  gl_FragColor=vec4(c,1.);}`}));
  group.add(sphere);
@@ -130,14 +153,16 @@ if(gl){
  ring.rotation.x=-1.05;group.add(ring)
  }
  const halo=new THREE.Mesh(new THREE.PlaneGeometry(5,5),new THREE.ShaderMaterial({uniforms,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,vertexShader:vs,fragmentShader:`
- varying vec3 v;uniform float blue;void main(){float r=length(v.xy);float d=max(0.,r-1.);
+ varying vec3 v;uniform float blue,fund;void main(){float r=length(v.xy);float d=max(0.,r-1.);
  vec3 a=mix(vec3(1.,.54,.18),vec3(.2,.66,1.),blue);
- float s=clamp(.42+dot(v.xy,vec2(blue-.5,.38)),.1,1.);
+ if(fund>.5)a=vec3(1.,.34,.12);
+ float s=clamp(.42+dot(v.xy,vec2(blue-fund-.5,.38)),.1,1.);
  gl_FragColor=vec4(a,s*(.36*exp(-d*30.)+.13*exp(-d*3.8)));}`}));
  halo.position.z=-.02;group.add(halo);
  return {group,uniforms,moon}
  }
  const planets=[world(false),world(true),world(true,true)];
+ const firstView=[0,null,null];
  // Both ends of every streak share the same seed. Project them on the GPU.
  const geo=new THREE.BufferGeometry(),seeds=new Float32Array(dust.length*8);
  dust.forEach((row,i)=>{seeds.set(row,i*8);seeds.set(row,i*8+4)});
@@ -167,7 +192,8 @@ if(gl){
  const [x,y,r]=i===2?(path.third||[0,0,0]):i?second:first;
  group.visible=r>.0001&&x<1.65&&x>-.65;
  if(!group.visible)return;
- uniforms.t.value=clock;
+ if(firstView[i]===null)firstView[i]=clock;
+ uniforms.t.value=clock-firstView[i];
  const depth=1/Math.max(.0001,r*H);
  group.position.set((x-.5)*W*depth,(.5-y)*H*depth,camera.position.z-depth);
  group.quaternion.identity();group.rotateZ(i?.14:.28);
@@ -189,11 +215,19 @@ if(gl){
  if(!r)return;
  ctx.save();ctx.translate(x*w,y*h);ctx.rotate(-.32);ctx.scale(r*h,r*h);
  const g=ctx.createRadialGradient(i?.7:-.7,-.65,0,0,0,1.22);
- [i?'#ddffff':'#fff7df',i===2?'#985bcc':i?'#229fdb':'#d89953','#0a0d24','#010212'].forEach((c,j)=>g.addColorStop(j/3,c));
+ [i?'#ddffff':'#fff7df',i===2?'#cf552d':i?'#229fdb':'#d89953','#0a0d24','#010212'].forEach((c,j)=>g.addColorStop(j/3,c));
  const [mx,my,mz]=orbit(i);
  const satellite=()=>{ctx.fillStyle=i?'#9dbbd7':'#e1bd91';ctx.beginPath();ctx.arc(mx,-my,.134,0,Math.PI*2);ctx.fill()};
  if(mz<0)satellite();
  ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,1,0,Math.PI*2);ctx.fill();
+ if(i && maps[i-1].naturalWidth){
+  ctx.save();ctx.clip();
+  const off=(((i===2?.328:.78)-clock*(i===2?.012:.01))%1+1)%1;
+  for(let j=-1;j<=1;j++)ctx.drawImage(maps[i-1],(j-off)*4,-1,4,2);
+  const shade=ctx.createLinearGradient(-1,-.6,1,.6);
+  shade.addColorStop(0,'#04061500');shade.addColorStop(.55,'#04061522');shade.addColorStop(1,'#040615ed');
+  ctx.fillStyle=shade;ctx.fillRect(-1,-1,2,2);ctx.restore()
+ }
  if(!i){ctx.strokeStyle='#ffdb9977';ctx.lineWidth=.10;ctx.beginPath();ctx.ellipse(0,0,1.73,.45,0,-.5,Math.PI+.5);ctx.stroke()}
  if(mz>=0)satellite()
  ctx.restore()})

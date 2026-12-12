@@ -2,12 +2,12 @@
 .atmosphere i{visibility:hidden;opacity:0;background-size:100% 100%;background-repeat:no-repeat;animation:drift 46s ease-in-out infinite alternate paused}
 .atmosphere i:nth-child(1){background-image:url(amber.webp)}
 .atmosphere i:nth-child(2){background-image:url(ocean.webp)}
-.atmosphere i:nth-child(3){background-image:url(violet.webp)}
+.atmosphere i:nth-child(3){background-image:url(mars.webp)}
 @keyframes drift{from{transform:scale(1.001)}to{transform:scale(1.05) translate(-.8%,.6%)}}
 @media(orientation:portrait){
  .atmosphere i:nth-child(1){background-image:url(amber-m.webp)}
  .atmosphere i:nth-child(2){background-image:url(ocean-m.webp)}
- .atmosphere i:nth-child(3){background-image:url(violet-m.webp)}
+ .atmosphere i:nth-child(3){background-image:url(mars-m.webp)}
 }
 #forex,#video,#quy{background:transparent}
 #forex h2,#video h2,#quy h2{font-family:"Saira Stencil One",sans-serif;letter-spacing:normal;text-transform:uppercase;font-weight:400;line-height:1.18;margin:0}
@@ -21,7 +21,7 @@
 #video .video{font-size:clamp(16px,1.4vw,26px);padding:3.4vh 0;line-height:1.5;border-color:#c6e6ff35}
 #video .video:last-child{border-bottom:1px solid #c6e6ff35}
 #video .video span{font-size:1.2em;text-shadow:0 0 16px #4ccaff88}
-#quy h2 em{color:#d9bcff}
+#quy h2 em{color:#ffb499}
 #forex .forex,#quy article{width:82vw;max-width:1620px}
 #forex{padding-left:9vw}
 #fx-help{margin-left:1vw;background:#13132388;color:#e4d8ce}
@@ -34,7 +34,7 @@
 .fx-event.soon time{ text-shadow:0 0 15px #ffb64c8a}
 .fx-event.soon small{color:#eaceaa}
 .stats{margin:4.4vh 0 5.2vh}
-.stats div{border-color:#bda3e94a}
+.stats div{border-color:#eea17a4a}
 #chart g[clip-path] path[stroke],#chart>circle{filter:drop-shadow(0 0 5px #44eab177)}
 #chart g[clip-path="url(#clip-loss)"] path[stroke]{filter:drop-shadow(0 0 5px #ff677e88)}
 #chart text{font-variant-numeric:tabular-nums}

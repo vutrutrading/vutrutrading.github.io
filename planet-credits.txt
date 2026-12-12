@@ -1,0 +1,5 @@
+Earth Day Map, Earth Clouds and Mars (2K) © Solar System Scope
+https://www.solarsystemscope.com/textures/
+Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+Original texture files. The site applies lighting, color grading, rotation and cloud compositing at render time.
