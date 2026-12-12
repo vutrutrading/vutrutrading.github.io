@@ -203,6 +203,7 @@ if(gl){
 function blueRoute(u){
  return {...bluePass(u,[.32,.71]),first:[0,0,0],speed:Math.sin(Math.PI*u)**2,travel:2*smooth(u)};
 }
+const atmospheres=document.querySelectorAll(".atmosphere i");
 function paint(){
  const flyingDirect=shortcut&&duration>0;
  const travelPos=flyingDirect?(pos-shortcut.base)/(shortcut.end-shortcut.base)+shortcut.base:pos;
@@ -215,6 +216,12 @@ function paint(){
  sky.style.visibility=travelPos>=.79?'hidden':'visible';
  pages.forEach((page,i)=>{
  const d=flyingDirect?(i===shortcut.base||i===shortcut.end?Math.abs((i-shortcut.base)/(shortcut.end-shortcut.base)+shortcut.base-travelPos):1):Math.abs(i-pos);
+ if(i){
+  const layer=atmospheres[i-1],alpha=1-smooth(d/.55);
+  layer.style.opacity=alpha;
+  layer.style.visibility=alpha?'visible':'hidden';
+  layer.style.animationPlayState=alpha?'running':'paused';
+ }
  const opacity=1-smooth(d/(i?.20:.24));
  page.style.opacity=opacity;
  page.style.visibility=opacity>0?'visible':'hidden';

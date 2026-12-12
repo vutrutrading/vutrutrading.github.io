@@ -71,6 +71,24 @@ function render(){
   if(['ArrowRight','ArrowLeft'].includes(e.key)){e.stopPropagation();e.preventDefault();select(index+(e.key==='ArrowRight'?1:-1))}
  };
 }
+// Only animate the first reveal on arrival. Data refreshes use the exact values.
+const fundPage=$('#quy');
+let counter;
+new MutationObserver(()=>{
+ cancelAnimationFrame(counter);
+ if(reduce||fundPage.inert||!data)return;
+ const started=performance.now(),snapshot=data;
+ const entries=[['win','%'],['dd','%'],['rr',':1']];
+ function frame(now){
+  if(snapshot!==data||fundPage.inert)return;
+  const t=Math.min(1,(now-started)/780);
+  for(const [key,suffix] of entries){
+   if(data[key]!=null)$('#'+key).textContent=num(data[key]*(1-(1-t)**3))+suffix;
+  }
+  if(t<1)counter=requestAnimationFrame(frame);
+ }
+ counter=requestAnimationFrame(frame);
+}).observe(fundPage,{attributeFilter:['inert']});
 async function refresh(){
  if(document.hidden)return;
  try{
