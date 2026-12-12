@@ -15,9 +15,13 @@ function orbit(blue){
 }
 function framing(){
  const m=small(),aspect=innerWidth/innerHeight;
- const gold=m?[.819,.154,Math.min(.057,.085*aspect)]:[.849,.17,Math.min(.095,.057*aspect)];
- const blue=m?[.135,.914,Math.min(.076,.117*aspect)]:[.117,.833,Math.min(.146,.094*aspect)];
- return {gold,blue}
+ // Shared apparent radius in viewport heights, with room for rings and satellites.
+ const radius=m?Math.min(.068,.082*aspect):Math.min(.114,.069*aspect);
+ return {
+  gold:m?[.819,.154,radius]:[.849,.17,radius],
+  blue:m?[.135,.914,radius]:[.117,.833,radius],
+  mars:m?[.796,.18,radius]:[.846,.21,radius]
+ }
 }
 // Gold rises out of the bright arm. Blue passes close to the camera before banking left.
 function bluePass(u,origin){
@@ -30,7 +34,7 @@ function bluePass(u,origin){
  return {second:[x,y,r],cx,cy}
 }
 function fundRoute(u,base){
- const e=smooth(u),m=small(),end=m?[.796,.18,Math.min(.068,.123*innerWidth/innerHeight)]:[.846,.21,.112];
+ const e=smooth(u),end=framing().mars;
  const x=.63+(.5-.63)*e,y=.62-.12*e;
  const approach=smooth((u-.41)/.59);
  const third=[x+(end[0]-x)*approach,y+(end[1]-y)*approach-.14*Math.sin(Math.PI*approach),
@@ -79,8 +83,14 @@ if(gl){
  });
  function world(blue,fund=false){
  const group=new THREE.Group();scene.add(group);
- const uniforms={surface:{value:surfaces[fund?1:0]},cloudMap:{value:surfaces[2]},tex:{value:map},t:{value:0},blue:{value:blue?1:0},fund:{value:fund?1:0}};
- const vs=`varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
+ const uniforms={offsetNDC:{value:new THREE.Vector2()},surface:{value:surfaces[fund?1:0]},cloudMap:{value:surfaces[2]},tex:{value:map},t:{value:0},blue:{value:blue?1:0},fund:{value:fund?1:0}};
+ // Project on-axis first, then shift the whole system without stretching the globe.
+ const vs=`varying vec3 v;uniform vec2 offsetNDC;
+ void main(){
+  v=position;
+  gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+  gl_Position.xy+=offsetNDC*gl_Position.w;
+ }`;
  const sphere=new THREE.Mesh(new THREE.SphereGeometry(1,112,80),new THREE.ShaderMaterial({uniforms,vertexShader:vs,fragmentShader:`
  varying vec3 v;uniform sampler2D tex,surface,cloudMap;uniform float t,blue,fund;
  float n(vec2 p){return texture2D(tex,p/256.).r-.5;}
@@ -150,7 +160,7 @@ if(gl){
  if(r>1.72&&r<1.78)d*=.13;if(r>1.89)d*=.47;
  float lit=1.-.87*smoothstep(.0,.48,v.x)*(1.-smoothstep(.68,.93,abs(v.y)));
  gl_FragColor=vec4(vec3(1.,.83,.61)*lit,grain*d);}`}));
- ring.rotation.x=-1.05;group.add(ring)
+ ring.rotation.x=-1.28;group.add(ring)
  }
  const halo=new THREE.Mesh(new THREE.PlaneGeometry(5,5),new THREE.ShaderMaterial({uniforms,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,vertexShader:vs,fragmentShader:`
  varying vec3 v;uniform float blue,fund;void main(){float r=length(v.xy);float d=max(0.,r-1.);
@@ -186,7 +196,7 @@ if(gl){
  resize=()=>{renderer.setPixelRatio(Math.min(1.6,devicePixelRatio,Math.sqrt(1850000/(innerWidth*innerHeight))));renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()};
  draw=(p,path)=>{
  const {first,second,cx,cy,speed,travel}=path;
- const H=2*Math.tan(26*Math.PI/180),W=H*camera.aspect;
+ const H=2*Math.tan(camera.fov*Math.PI/360);
  camera.position.z=-travel*1.08;
  planets.forEach(({group,uniforms,moon},i)=>{
  const [x,y,r]=i===2?(path.third||[0,0,0]):i?second:first;
@@ -194,8 +204,10 @@ if(gl){
  if(!group.visible)return;
  if(firstView[i]===null)firstView[i]=clock;
  uniforms.t.value=clock-firstView[i];
- const depth=1/Math.max(.0001,r*H);
- group.position.set((x-.5)*W*depth,(.5-y)*H*depth,camera.position.z-depth);
+ // A unit sphere projects to radius 1/(H*sqrt(depth²-1)).
+ const depth=Math.hypot(1,1/(r*H));
+ uniforms.offsetNDC.value.set(2*x-1,1-2*y);
+ group.position.set(0,0,camera.position.z-depth);
  group.quaternion.identity();group.rotateZ(i?.14:.28);
  moon.position.set(...orbit(i));
  });
