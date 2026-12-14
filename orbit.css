@@ -51,3 +51,32 @@ header nav a[href="#journal"] + a[href="/journal.html"]{display:none}
 #journal #jplot .point{width:var(--hit);display:flex;align-items:center;justify-content:center}
 #journal #jplot .point:before{width:var(--dot);height:var(--dot);flex:none;border-width:1px}
 #journal #jplot .point:is(:hover,:focus-visible,[aria-pressed=true]):before{width:calc(var(--dot) + 2px);height:calc(var(--dot) + 2px)}
+
+/* Shared inner-page heading scale */
+:root{--scene-title:min(3.65vw,6.6dvh,72px)}
+#forex h2,#video h2,#quy h2,#journal h2{font-size:var(--scene-title);line-height:1.17;letter-spacing:.01em}
+#forex h2 em,#video h2 em,#quy h2 em,#journal h2 em{font-size:1em}
+#journal #unlock{margin:clamp(14px,3dvh,32px) auto 0;width:fit-content;padding:10px 24px;line-height:1.4;font-size:14px;gap:9px;background:#17162299;border-color:#e5bb8266}
+#journal .jHead{margin:0 0 5dvh 21%;min-height:9dvh}
+#journal article{margin:4dvh 0 0}
+#journal h2 em{display:inline}
+#journal #rail{height:43dvh}
+@media(max-width:920px){
+ :root{--scene-title:min(5.75vw,4.5dvh)}
+ #journal .jHead{margin:0 0 3dvh 27%;min-height:10dvh}
+ #journal h2{max-width:none;white-space:nowrap}
+ #journal #unlock{padding:9px 21px;font-size:13px}
+ #journal #rail{height:41dvh}
+ #journal article{margin-top:0}
+}
+@media(max-height:550px) and (orientation:landscape){
+ :root{--scene-title:5.9dvh}
+ #journal article{margin:6dvh 0 0}
+ #journal .jHead{margin:0 0 2dvh 20%;min-height:auto}
+ #journal #rail{height:38dvh}
+ #journal #unlock{margin-top:2dvh;padding:4px 15px}
+}
+#journal h2{white-space:nowrap;max-width:none}
+@media(min-width:921px){#journal .jHead{margin-left:23%;min-height:14dvh;margin-bottom:5.6dvh}#journal #rail{height:41dvh}}
+.atmosphere i:nth-child(4):after{content:"";position:absolute;width:65vw;height:31vh;left:-18vw;top:5vh;transform:rotate(14deg);border:1px solid #ffcd891f;border-radius:50%;box-shadow:0 0 0 28px #ffffff02}
+@media(max-width:920px){.atmosphere i:nth-child(4):after{width:101vw;left:-28vw;height:17vh;top:10vh}}

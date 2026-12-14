@@ -211,6 +211,17 @@ if(gl){
  halo.position.z=-.02;group.add(halo);
  const moons=[moon];
  if(jove){
+  // The rear arc passes behind the globe. Match the moons' orbital plane.
+  const orbitPath=new THREE.Mesh(new THREE.RingGeometry(1.62,1.644,256),
+   new THREE.ShaderMaterial({uniforms,vertexShader:vs,side:THREE.DoubleSide,transparent:true,depthWrite:false,fragmentShader:`
+    varying vec3 v;
+    void main(){float r=length(v.xy);
+     float edge=abs(r-1.632);
+     float aa=max(.001,fwidth(r));
+     float line=1.-smoothstep(.002,.002+aa,edge);
+     gl_FragColor=vec4(1.,.82,.58,.65*line);
+    }`}));
+  orbitPath.rotation.x=1.22;group.add(orbitPath);
   for(let k=1;k<4;k++){const m=moon.clone();group.add(m);moons.push(m)}
  }
  return {group,uniforms,moon,moons}
@@ -258,7 +269,7 @@ if(gl){
   moons.forEach((body,k)=>{
    const a=[.14,2.76,4.95,3.42][k]+clock*[.19,.118,.074,.046][k],r=1.36+.32*k;
    body.scale.setScalar([.43,.32,.55,.48][k]);
-   body.position.set(r*Math.cos(a),r*.19*Math.sin(a),r*Math.sin(a))
+   body.position.set(r*Math.cos(a),r*.344*Math.sin(a),r*.939*Math.sin(a))
   })
  }else moon.position.set(...orbit(i));
  });
@@ -284,14 +295,16 @@ if(gl){
  if(mz<0)satellite();
  ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,1,0,Math.PI*2);ctx.fill();
  if(i===3){
-  ctx.save();ctx.clip();
+  ctx.strokeStyle='#ffdcab99';ctx.lineWidth=.016;ctx.beginPath();ctx.ellipse(0,0,1.63,.57,0,0,Math.PI*2);ctx.stroke();
+  ctx.beginPath();ctx.arc(0,0,1,0,Math.PI*2);ctx.save();ctx.clip();
   for(let k=-50;k<50;k++){
    ctx.fillStyle='hsl(29 50% '+(61+14*Math.sin(.45*k)+6*Math.sin(2.1*k))+'%)';
    ctx.fillRect(-1,k/50,2,.023)
   }
   const a=.115*clock-.48;
   if(Math.cos(a)>0){ctx.beginPath();ctx.fillStyle='#c66343';ctx.ellipse(Math.sin(a)*.93,.31,.22*Math.cos(a),.108,0,0,Math.PI*2);ctx.fill()}
-  ctx.globalAlpha=.63;ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore()
+  ctx.globalAlpha=.63;ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore();
+  ctx.beginPath();ctx.ellipse(0,0,1.63,.57,0,Math.PI,Math.PI*2);ctx.stroke()
  }else if(i && maps[i-1].naturalWidth){
   ctx.save();ctx.clip();
   const off=(((i===2?.328:.78)-clock*(i===2?.012:.01))%1+1)%1;
