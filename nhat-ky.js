@@ -36,7 +36,7 @@ async function start(){
 }
 async function enter(){
  const r=await api('load');if(r.manifest||r.install)throw Error('Kết nối kho riêng đang gián đoạn. Hãy thử lại sau.');meta=r.meta;trades=r.trades;document.body.classList.add('open');resetTimer();
- last='Đã tải dữ liệu trực tuyến';$('#legacy').hidden=!r.legacy;home();if(r.legacy&&!Object.keys(meta.notes).length)$('#legacy').click()
+ last='Đã tải dữ liệu trực tuyến';home()
 }
 async function sync(){
  if(syncing||saving||dirty)return;syncing=true;
@@ -51,47 +51,6 @@ async function sync(){
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&meta&&!current)sync()});
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 setInterval(()=>{if(meta&&!document.hidden&&!current&&!pop.open)sync()},90000);
-on('legacy',()=>{
- if(dirty)return msg('Hãy lưu ghi chú đang viết trước.');
- modal('<h2>Khôi phục ảnh và ghi chú</h2><p>Bản sao cũ vẫn được mã hóa trong kho riêng. Nhập mật khẩu bạn đã dùng khi tạo nhật ký trên máy tính để mở bản sao này một lần.</p><p class="muted">Nếu đóng cửa sổ này, bạn vẫn xem được lệnh MT5 và có thể khôi phục sau.</p><label for="old">Mật khẩu cũ</label><input type="password" id="old" autocomplete="off">'+button('transfer','Chuyển dữ liệu','primary'));
- $('#old').focus();$('#old').onkeydown=e=>{if(e.key==='Enter')$('#transfer').click()};
- on('transfer',async()=>{
- const go=$('#transfer');go.disabled=true;go.textContent='Đang chuyển…';
- try{
- const raw=await api('legacy'),bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),te=new TextEncoder();
- const secret=await scrypt.scrypt(te.encode($('#old').value),bytes(raw.salt),32768,8,2,32);
- const key=await crypto.subtle.importKey('raw',secret,'AES-GCM',false,['decrypt']);
- async function read(id){
- const b=bytes(raw[id]);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12),additionalData:te.encode(id)},key,b.slice(12))))
- }
- if(await read('check')!==true)throw Error('Sai mật khẩu cũ.');
- if(!raw.meta)throw Error('Chưa tải được bản cũ. Vui lòng thử lại.');const old=await read('meta'),pics={},next=structuredClone(meta);
- const seen=new Set(meta.nodes.map(n=>n.id));next.nodes.push(...old.nodes.filter(n=>!seen.has(n.id)));
- for(const [id,n] of Object.entries(old.notes)){
- let merged={...n};const recent=next.notes[id];
- if(recent){
- for(const k of ['reason','detail','lesson'])merged[k]=[...new Set([recent[k],n[k]].filter(Boolean))].join('\n\n');
- for(const k of ['tags','groups'])merged[k]=[...new Set([...(recent[k]||[]),...(n[k]||[])])];
- merged.star=recent.star||n.star;merged.labels={...n.labels,...recent.labels}
- }
- next.notes[id]=merged;
- if(raw['img'+id]){
- const previous=await read('img'+id),existing=recent?await api('images',{id}):{};
- pics[id]={...existing};
- for(const [k,v] of Object.entries(previous)){
- if(Object.values(pics[id]).includes(v))continue;
- const slot=[k,'15','3'].find(f=>!pics[id][f]);
- if(!slot)throw Error('Một lệnh đã đủ hai ảnh. Giữ nguyên bản cũ, chưa chuyển dữ liệu.');
- pics[id][slot]=v
- }
- }
- }
- if(Object.keys(raw).some(k=>k.startsWith('imgt')&&!pics[k.slice(3)]))throw Error('Ảnh chưa khớp với lệnh. Bản sao vẫn nguyên vẹn.');await api('migrate',{meta:next,pictures:pics});pop.close();await enter();msg('Đã chuyển ghi chú cũ.')
- }catch(e){msg(e.name==='OperationError'?'Mật khẩu cũ chưa đúng. Bản sao vẫn nguyên vẹn.':e.message)}
- finally{go.disabled=false;go.textContent='Chuyển dữ liệu'}
- })
-})
-
 async function save(next,extra={}){
  const r=await api('save',{meta:next,...extra});next.revision=r.revision;meta=next;resetTimer()
 }

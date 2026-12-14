@@ -75,5 +75,5 @@ button,input,select,textarea{font:inherit;color:inherit;background:#10192a;borde
 #plot .point:is(:hover,:focus-visible,[aria-pressed=true]):before{width:calc(var(--dot) + 2px);height:calc(var(--dot) + 2px)}
 
 #transfer{margin-top:16px}header{flex-wrap:wrap} .login{overflow:visible}
-#old{display:block;width:100%;margin:6px 0 18px}#transfer{width:100%}
+
 @media(max-width:620px){body.open header a:not(.brand){display:none}body.open header{gap:5px}body.open header .brand{font-size:14px}body.open header button{padding:7px;font-size:12px}}
