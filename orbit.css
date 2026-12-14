@@ -1,0 +1,49 @@
+.atmosphere i:nth-child(4){background:radial-gradient(ellipse at 16% 16%,#99633c4a,transparent 35%),linear-gradient(115deg,#090e21bc,#12102899),url(violet.webp) center/cover}
+#journal{background:transparent;--gold:#ffe1b2}
+#journal article{width:82vw;max-width:1560px;overflow:visible;max-height:none;margin-top:6vh}
+#journal article:before{display:none}
+#journal .jHead,#journal .bar,#journal .wrap,#journal #unlock{display:flex;align-items:center;gap:16px}
+#journal .jHead,#journal .bar{justify-content:space-between}
+#journal .jHead{margin:0 0 5vh 19%}
+
+#journal h2{font:400 min(4.1vw,7.5vh)/1.15 "Saira Stencil One",sans-serif;text-transform:uppercase;letter-spacing:normal;margin:0}
+#journal h2 em{color:#ffd4a2;display:inline}
+#journal #unlock{background:#121626c9;border:1px solid #f6c7956b;color:#ffdcad;padding:11px 18px;border-radius:30px;gap:8px;white-space:nowrap;font:500 14px "Segoe UI",sans-serif}
+#journal #unlock:hover{background:#322639}
+#journal .curve{background:linear-gradient(125deg,#0c1022e8,#080e1fd4);border:1px solid #b6bded33;border-radius:19px;padding:22px 26px 8px;box-shadow:0 20px 60px #0305104d}
+#journal .bar{margin-bottom:12px}#journal #balance{font-size:clamp(20px,2vw,28px)}#journal small{color:#b8c0db}
+#journal .plus{color:#55ddbc}#journal .minus{color:#ff8c91}
+#journal #rail{height:46dvh;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#384762 transparent}
+#journal #jplot{position:relative;font-size:12px;font-variant-numeric:tabular-nums}#journal #jplot svg{display:block;fill:#aabbcf}
+#journal .point{cursor:pointer}
+#journal:not([inert]) .curve{animation:journalReveal .75s ease-out both}
+@keyframes journalReveal{from{opacity:0;transform:translateY(12px)}}
+@media(prefers-reduced-motion:reduce){#journal:not([inert]) .curve{animation:none}}
+@media(max-width:920px){
+ #journal article{width:86vw;margin-top:4dvh}#journal .jHead{margin:0 0 5vh 22%;gap:8px}
+ #journal h2{font-size:5.4vw}
+ #journal .curve{padding:13px 10px 3px}#journal .bar{flex-wrap:wrap;gap:6px}
+ #journal #unlock{font-size:12px;padding:7px 10px}
+}
+@media(max-width:620px){
+ #journal .jHead{margin:0 0 3vh 24%;flex-wrap:wrap}
+ #journal h2{font-size:7vw}#journal h2 em{display:block}
+ #journal article{margin-top:0}#journal .wrap{gap:8px}#journal #balance{font-size:19px}
+ #journal #rail{height:42dvh}
+}
+@media(max-height:520px) and (orientation:landscape){#journal .jHead{margin:0 0 2vh 16%}#journal h2{font-size:6vh}#journal #rail{height:44dvh}#journal .bar{margin:0}}
+
+
+#journal .point{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;padding:0;border-radius:50%;border:none;background:none;display:grid;place-items:center}
+#journal .point:before{content:'';width:10px;height:10px;border-radius:50%;border:2px solid #0b1323;background:#acb5ca}#journal .point.win:before{background:#55ddbc}#journal .point.loss:before{background:#ff8c91}
+#journal .point:hover:before,#journal .point[aria-pressed=true]:before,#journal .point:focus-visible:before{box-shadow:0 0 0 2px var(--gold),0 0 15px #ffcf7c88;width:13px;height:13px}
+#journal #hint{position:fixed;pointer-events:none;z-index:5;background:#15233afc;padding:8px 13px;border:1px solid #384964;border-radius:10px;font-size:13px;box-shadow:0 5px 20px #0005}
+
+@media(max-width:620px) and (orientation:portrait){
+ #journal h2{font-size:6.1vw;white-space:nowrap;max-width:none}
+ #journal .jHead{margin-left:23%;gap:2px;flex-wrap:nowrap}
+ #journal #unlock{padding:6px 8px;font-size:11px}
+ #journal article{margin-top:2dvh}
+ 
+}
+header nav a[href="#journal"] + a[href="/journal.html"]{display:none}

@@ -20,6 +20,7 @@ function framing(){
  return {
   gold:m?[.819,.154,radius]:[.849,.17,radius],
   blue:m?[.135,.914,radius]:[.117,.833,radius],
+  jupiter:m?[.158,.194,radius]:[.139,.19,radius],
   mars:m?[.796,.18,radius]:[.846,.21,radius]
  }
 }
@@ -47,7 +48,25 @@ function fundRoute(u,base){
  }
  return {...previous,third,cx:x,cy:y,travel:base+(3-base)*e,speed:Math.sin(Math.PI*u)**2}
 }
+function journalRoute(u,base){
+ u=clamp(u);
+ const previous=route(base),e=smooth(u),bank=smooth((u-.37)/.63);
+ const end=framing().jupiter;
+ const key=['','first','second','third'][base];
+ const departing=previous[key];
+ const invisible=()=>[0,0,0];
+ const path={first:invisible(),second:invisible(),third:invisible()};
+ if(departing){
+  const dir=base===2?-1:1;
+  path[key]=[departing[0]+dir*.88*e,departing[1]+.42*e,departing[2]*(1+3*e)*(1-smooth(u/.7))]
+ }
+ const cx=.35+.23*Math.sin(Math.PI*e),cy=.62-.12*e;
+ path.fourth=[cx+(end[0]-cx)*bank,cy+(end[1]-cy)*bank-.25*Math.sin(Math.PI*bank),
+  end[2]*smooth(u/.25)*(1+1.48*Math.sin(Math.PI*bank)**2)/(1+26*(1-u)**3)];
+ return {...path,cx,cy,travel:base+(4-base)*e,speed:Math.sin(Math.PI*u)**2}
+}
 function route(p){
+ if(p>3)return journalRoute(p-3,3);
  if(p>2)return fundRoute(p-2,2);
  const k=Math.floor(Math.min(1,p)),u=p-k,e=smooth(u);
  const {gold,blue}=framing(),[a,h,r]=gold;
@@ -81,9 +100,9 @@ if(gl){
   img.addEventListener('load',()=>{surface.needsUpdate=true;if(reduce)paint()});
   return surface
  });
- function world(blue,fund=false){
+ function world(blue,fund=false,jove=false){
  const group=new THREE.Group();scene.add(group);
- const uniforms={offsetNDC:{value:new THREE.Vector2()},surface:{value:surfaces[fund?1:0]},cloudMap:{value:surfaces[2]},tex:{value:map},t:{value:0},blue:{value:blue?1:0},fund:{value:fund?1:0}};
+ const uniforms={jove:{value:jove?1:0},offsetNDC:{value:new THREE.Vector2()},surface:{value:surfaces[fund?1:0]},cloudMap:{value:surfaces[2]},tex:{value:map},t:{value:0},blue:{value:blue?1:0},fund:{value:fund?1:0}};
  // Project on-axis first, then shift the whole system without stretching the globe.
  const vs=`varying vec3 v;uniform vec2 offsetNDC;
  void main(){
@@ -92,13 +111,31 @@ if(gl){
   gl_Position.xy+=offsetNDC*gl_Position.w;
  }`;
  const sphere=new THREE.Mesh(new THREE.SphereGeometry(1,112,80),new THREE.ShaderMaterial({uniforms,vertexShader:vs,fragmentShader:`
- varying vec3 v;uniform sampler2D tex,surface,cloudMap;uniform float t,blue,fund;
+ varying vec3 v;uniform sampler2D tex,surface,cloudMap;uniform float t,blue,fund,jove;
  float n(vec2 p){return texture2D(tex,p/256.).r-.5;}
  float fb(vec2 p){return n(p)*.56+n(p*2.13)*.25+n(p*4.3)*.12+n(p*8.7)*.07;}
  void main(){
  vec3 N=normalize(v);
  vec3 col;
- if(blue>.5){
+ if(jove>.5){
+  float a=atan(N.x,N.z)-.115*t+.48;
+  float lat=N.y;
+  vec2 p=vec2(sin(a),cos(a))*sqrt(max(0.,1.-lat*lat));
+  vec2 q=vec2(p.x*6.+lat*2.,p.y*4.+lat*38.);
+  float turbulence=fb(q)+.25*fb(q*4.);
+  vec2 d=vec2(2.*sin(.5*a)*3.9,(lat+.31)*7.8);
+  float r=length(d);
+  float y=lat+.042*turbulence+.014*sin(9.*a+24.*lat)*length(p)
+    +.07*d.y*exp(-.75*r*r);
+  float belts=smoothstep(.05,.1,abs(y))*(1.-smoothstep(.22,.3,abs(y)));
+  float fine=sin(120.*y+5.*turbulence)+.42*sin(245.*y);
+  float shade=.64-.39*belts-.19*abs(y)+.15*sin(39.*y)+.07*fine+.31*turbulence;
+  col=mix(vec3(.32,.16,.14),vec3(1.18,1.03,.84),clamp(shade,0.,1.));
+  col=mix(col,vec3(.38,.43,.54),smoothstep(.62,.93,abs(y))*.65);
+  float swirl=sin(19.*r-atan(d.y,d.x)*2.+turbulence*4.);
+  vec3 spot=mix(vec3(.71,.19,.085),vec3(1.17,.88,.65),smoothstep(.38,1.2,r)+.095*swirl);
+  col=mix(col,spot,1.-smoothstep(1.,1.35,r+.17*turbulence));
+ }else if(blue>.5){
   float u=atan(N.x,N.z)/6.2831853;
   float vlat=asin(clamp(N.y,-1.,1.))/3.14159265+.5;
   vec2 uv=vec2(u+mix(.78,.328,fund)-t*mix(.010,.012,fund),vlat);
@@ -132,7 +169,8 @@ if(gl){
   col=mix(col,swirl,storm*.91);
  }
  vec3 L=normalize(vec3(mix(-.82,.86,blue),.73,.16));
- if(blue>.5)L=normalize(vec3(mix(.63,-.83,fund),.61,.47));
+ if(jove>.5)L=normalize(vec3(.92,.4,.5));
+ else if(blue>.5)L=normalize(vec3(mix(.63,-.83,fund),.61,.47));
  float light=max(dot(N,L),0.);
  float rim=pow(1.-max(0.,N.z),3.);
  vec3 air=mix(vec3(1.,.66,.34),vec3(.25,.73,1.),blue);
@@ -140,6 +178,7 @@ if(gl){
  if(blue<.5){float shadow=smoothstep(.005,.025,abs(N.y+.42*N.z-.09));c*=.6+.4*shadow;}
  if(blue>.5){
   vec3 edge=mix(vec3(.22,.67,1.),vec3(1.,.43,.2),fund);
+  if(jove>.5)edge=vec3(1.,.77,.54);
   float day=smoothstep(-.32,.65,dot(N,L));
   c=col*(.065+day*.51+.43*light)+vec3(.008,.012,.036)+edge*rim*(.13+light*.75);
  }
@@ -163,16 +202,21 @@ if(gl){
  ring.rotation.x=-1.28;group.add(ring)
  }
  const halo=new THREE.Mesh(new THREE.PlaneGeometry(5,5),new THREE.ShaderMaterial({uniforms,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,vertexShader:vs,fragmentShader:`
- varying vec3 v;uniform float blue,fund;void main(){float r=length(v.xy);float d=max(0.,r-1.);
+ varying vec3 v;uniform float blue,fund,jove;void main(){float r=length(v.xy);float d=max(0.,r-1.);
  vec3 a=mix(vec3(1.,.54,.18),vec3(.2,.66,1.),blue);
- if(fund>.5)a=vec3(1.,.34,.12);
+ if(jove>.5)a=vec3(1.,.69,.42);
+ else if(fund>.5)a=vec3(1.,.34,.12);
  float s=clamp(.42+dot(v.xy,vec2(blue-fund-.5,.38)),.1,1.);
  gl_FragColor=vec4(a,s*(.36*exp(-d*30.)+.13*exp(-d*3.8)));}`}));
  halo.position.z=-.02;group.add(halo);
- return {group,uniforms,moon}
+ const moons=[moon];
+ if(jove){
+  for(let k=1;k<4;k++){const m=moon.clone();group.add(m);moons.push(m)}
  }
- const planets=[world(false),world(true),world(true,true)];
- const firstView=[0,null,null];
+ return {group,uniforms,moon,moons}
+ }
+ const planets=[world(false),world(true),world(true,true),world(true,false,true)];
+ const firstView=[0,null,null,null];
  // Both ends of every streak share the same seed. Project them on the GPU.
  const geo=new THREE.BufferGeometry(),seeds=new Float32Array(dust.length*8);
  dust.forEach((row,i)=>{seeds.set(row,i*8);seeds.set(row,i*8+4)});
@@ -198,8 +242,8 @@ if(gl){
  const {first,second,cx,cy,speed,travel}=path;
  const H=2*Math.tan(camera.fov*Math.PI/360);
  camera.position.z=-travel*1.08;
- planets.forEach(({group,uniforms,moon},i)=>{
- const [x,y,r]=i===2?(path.third||[0,0,0]):i?second:first;
+ planets.forEach(({group,uniforms,moon,moons},i)=>{
+ const [x,y,r]=i===3?(path.fourth||[0,0,0]):i===2?(path.third||[0,0,0]):i?second:first;
  group.visible=r>.0001&&x<1.65&&x>-.65;
  if(!group.visible)return;
  if(firstView[i]===null)firstView[i]=clock;
@@ -209,7 +253,14 @@ if(gl){
  uniforms.offsetNDC.value.set(2*x-1,1-2*y);
  group.position.set(0,0,camera.position.z-depth);
  group.quaternion.identity();group.rotateZ(i?.14:.28);
- moon.position.set(...orbit(i));
+ if(i===3){
+  group.quaternion.identity();group.rotateZ(-.24);
+  moons.forEach((body,k)=>{
+   const a=[.14,2.76,4.95,3.42][k]+clock*[.19,.118,.074,.046][k],r=1.36+.32*k;
+   body.scale.setScalar([.43,.32,.55,.48][k]);
+   body.position.set(r*Math.cos(a),r*.19*Math.sin(a),r*Math.sin(a))
+  })
+ }else moon.position.set(...orbit(i));
  });
  flight.center.value.set(cx-.5,.5-cy);
  flight.speed.value=speed;flight.travel.value=travel;flight.fade.value=smooth(p*3);
@@ -223,7 +274,7 @@ if(gl){
  ctx.fillStyle='#ccddee';ctx.globalAlpha=smooth(p*3);
  for(const [x,y,z,q] of dust){let d=(z+2.65-path.travel*1.08)%2.65+.06;ctx.fillRect((path.cx+x/d)*w,(path.cy+y/d)*h,q*2,q*2)}
  ctx.globalAlpha=1;
- [path.first,path.second,path.third||[0,0,0]].forEach(([x,y,r],i)=>{
+ [path.first,path.second,path.third||[0,0,0],path.fourth||[0,0,0]].forEach(([x,y,r],i)=>{
  if(!r)return;
  ctx.save();ctx.translate(x*w,y*h);ctx.rotate(-.32);ctx.scale(r*h,r*h);
  const g=ctx.createRadialGradient(i?.7:-.7,-.65,0,0,0,1.22);
@@ -232,7 +283,16 @@ if(gl){
  const satellite=()=>{ctx.fillStyle=i?'#9dbbd7':'#e1bd91';ctx.beginPath();ctx.arc(mx,-my,.134,0,Math.PI*2);ctx.fill()};
  if(mz<0)satellite();
  ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,1,0,Math.PI*2);ctx.fill();
- if(i && maps[i-1].naturalWidth){
+ if(i===3){
+  ctx.save();ctx.clip();
+  for(let k=-50;k<50;k++){
+   ctx.fillStyle='hsl(29 50% '+(61+14*Math.sin(.45*k)+6*Math.sin(2.1*k))+'%)';
+   ctx.fillRect(-1,k/50,2,.023)
+  }
+  const a=.115*clock-.48;
+  if(Math.cos(a)>0){ctx.beginPath();ctx.fillStyle='#c66343';ctx.ellipse(Math.sin(a)*.93,.31,.22*Math.cos(a),.108,0,0,Math.PI*2);ctx.fill()}
+  ctx.globalAlpha=.63;ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore()
+ }else if(i && maps[i-1].naturalWidth){
   ctx.save();ctx.clip();
   const off=(((i===2?.328:.78)-clock*(i===2?.012:.01))%1+1)%1;
   for(let j=-1;j<=1;j++)ctx.drawImage(maps[i-1],(j-off)*4,-1,4,2);
@@ -253,7 +313,7 @@ const atmospheres=document.querySelectorAll(".atmosphere i");
 function paint(){
  const flyingDirect=shortcut&&duration>0;
  const travelPos=flyingDirect?(pos-shortcut.base)/(shortcut.end-shortcut.base)+shortcut.base:pos;
- const path=!flyingDirect?route(pos):shortcut.end===3?fundRoute(travelPos-shortcut.base,shortcut.base):blueRoute(travelPos);
+ const path=!flyingDirect?route(pos):shortcut.end===4?journalRoute(travelPos-shortcut.base,shortcut.base):shortcut.end===3?fundRoute(travelPos-shortcut.base,shortcut.base):blueRoute(travelPos);
  const zoom=smooth(travelPos/.87);
  sky.style.transformOrigin=flyingDirect?'32% 71%':'72% 51%';
  sky.style.transform='scale('+ (1+zoom*2.8) +')';
@@ -292,6 +352,7 @@ function tick(now){
 function go(n,direct=false){
  if(n<0||n>=pages.length||n===target)return;
  const origin=Math.round(pos);
+ if(n===4||target===4)history.replaceState(null,'',n===4?'#journal':'#'+pages[n].id);
  shortcut=Math.abs(n-origin)>1?{base:Math.min(n,origin),end:Math.max(n,origin)}:null;
  from=pos;target=n;start=performance.now();
  duration=reduce?0:direct||shortcut?1650:Math.max(480,Math.abs(n-pos)*2850);
@@ -322,7 +383,7 @@ document.addEventListener('wheel',e=>{
 },{passive:false});
 let touch=null;
 document.addEventListener('touchstart',e=>{
- const t=e.touches[0];touch=!e.target.closest('#plot')&&e.touches.length===1?[t.clientX,t.clientY,canScroll(e.target,1),canScroll(e.target,-1)]:null
+ const t=e.touches[0];touch=!e.target.closest('#plot,#rail')&&e.touches.length===1?[t.clientX,t.clientY,canScroll(e.target,1),canScroll(e.target,-1)]:null
 },{passive:true});
 document.addEventListener('touchend',e=>{
  if(!touch)return;
@@ -339,6 +400,7 @@ document.onkeydown=e=>{
 window.addEventListener('resize',()=>{resize();paint()});
 resize();document.querySelectorAll('a[href="#home"]').forEach(a=>a.classList.add('on'));tick(performance.now());
 if(location.hash==='#quy')go(3,true);
+if(location.hash==='#journal')go(4,true);
 })();
 
 
