@@ -28,7 +28,7 @@ document.addEventListener('paste',e=>{
  e.preventDefault();
  attachFile(f)
 });
-async function lock(auto=false){if(!auto&&dirty&&!confirm('Khóa và bỏ phần chưa lưu?'))return;dirty=false;session++;try{await api('logout')}finally{unlocked='';location.reload()}}
+async function lock(auto=false){if(!auto&&dirty&&!confirm('Khóa và bỏ phần chưa lưu?'))return;dirty=false;session++;try{await api('logout')}finally{unlocked='';cacheKey=null;location.reload()}}
 on('lock',()=>lock());let unlocked='';
 function pendingCurve(form,curve){
  if(!Array.isArray(curve)||!curve.length||!curve.every(row=>Array.isArray(row)&&/^\d{4}-\d{2}-\d{2}$/.test(row[0])&&Number.isFinite(Date.parse(row[0]))&&Number.isSafeInteger(Math.round(row[1]*100))))return;
@@ -61,27 +61,114 @@ async function start(){
  let active=true,undo;
  const timer=setTimeout(async()=>{const rows=await curve;if(active&&form.isConnected)undo=pendingCurve(form,rows)},120);
  submit.disabled=true;submit.textContent='Đang mở nhật ký…';submit.setAttribute('aria-busy','true');
- try{const data=await api('login',{unlock:$('#pass').value,overview:true});active=false;unlocked=data.token;$('#pass').value='';await enter(data)}catch(err){undo?.();unlocked='';$('#pass')?.focus();msg(err.message)}finally{active=false;clearTimeout(timer);submit.disabled=false;submit.textContent='Mở khóa';submit.removeAttribute('aria-busy')}}
+ try{const data=await openPrivate($('#pass').value,performance.now());active=false;$('#pass').value='';enter(data)}catch(err){undo?.();unlocked='';$('#pass')?.focus();msg(err.message)}finally{active=false;clearTimeout(timer);submit.disabled=false;submit.textContent='Mở khóa';submit.removeAttribute('aria-busy')}}
 }
-async function enter(data){
- const r=data.meta?data:await api('load');if(r.manifest||r.install)throw Error('Kết nối kho riêng đang gián đoạn. Hãy thử lại sau.');meta=r.meta;trades=r.trades;document.body.classList.add('open');resetTimer();
- last='Đã tải dữ liệu trực tuyến';home()
+let device='',cacheKey=null,pictures=null,entryTiming='',cacheSerial=0;
+try{
+ device=localStorage.getItem('vtt-device')||crypto.randomUUID();
+ localStorage.setItem('vtt-device',device)
+}catch{device=''}
+const dbReady=new Promise(resolve=>{
+ if(!device)return resolve(null);
+ const req=indexedDB.open('vtt-private-v1',1);
+ req.onupgradeneeded=()=>req.result.createObjectStore('encrypted');
+ req.onerror=req.onblocked=()=>resolve(null);
+ req.onsuccess=()=>resolve(req.result)
+}).catch(()=>null);
+async function record(id,value){
+ const db=await dbReady;if(!db)return null;
+ return new Promise((resolve,reject)=>{
+ const tx=db.transaction('encrypted',value===undefined?'readonly':'readwrite');
+ const table=tx.objectStore('encrypted');
+ const request=value===undefined?table.get(id):table.put(value,id);
+ tx.oncomplete=()=>resolve(request.result);
+ tx.onabort=tx.onerror=()=>reject(Error('cache'))
+ })
 }
-async function sync(){
+const utf=new TextEncoder();
+async function setKey(base64){
+ if(!base64)return null;
+ return crypto.subtle.importKey('raw',Uint8Array.from(atob(base64),v=>v.charCodeAt(0)),'AES-GCM',false,['encrypt','decrypt'])
+}
+async function seal(id,value){
+ const key=cacheKey;if(!key)return;
+ const n=id==='overview'?++cacheSerial:0;
+ const iv=crypto.getRandomValues(new Uint8Array(12));
+ const plain=utf.encode(JSON.stringify({saved:Date.now(),value}));
+ const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:utf.encode(id)},key,plain);
+ if(n&&n!==cacheSerial)return;
+ await record(id,{cipher,iv})
+}
+async function unseal(id,row){
+ if(!cacheKey||!row)return null;
+ const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:row.iv,additionalData:utf.encode(id)},cacheKey,row.cipher);
+ const item=JSON.parse(new TextDecoder().decode(raw));
+ return Date.now()-item.saved<7*86400000?item.value:null
+}
+function cacheOverview(){
+ const light={};
+ for(const [id,{chart,...trade}] of Object.entries(trades))light[id]=trade;
+ return seal('overview',{meta,trades:light,pictures}).catch(()=>{})
+}
+async function photos(id){
+ const version=pictures?.[id];
+ if(pictures&&!version)return {};
+ if(!version||!cacheKey)return api('images',{id});
+ const cached=await record(version).then(row=>unseal(version,row)).catch(()=>null);
+ if(cached)return cached;
+ const images=await api('images',{id,version});
+ seal(version,images).catch(()=>{});
+ return images
+}
+function statusText(value){
+ last=value;const el=$('#state');if(el){el.textContent=value;el.title=entryTiming}
+}
+async function openPrivate(password,started){
+ const row=await Promise.race([record('overview').catch(()=>null),new Promise(r=>setTimeout(()=>r(null),80))]);
+ const data=await api('login',{unlock:password,device,overview:!row});
+ unlocked=data.token;
+ cacheKey=await setKey(data.cacheKey).catch(()=>null);
+ const prior=await unseal('overview',row).catch(()=>null);
+ const hit=!!(prior?.meta?.notes&&prior?.trades);
+ const r=hit?prior:data.meta?data:await api('overview');
+ if(!r.meta||!r.trades)throw Error('Chưa đọc được nhật ký.');
+ return {r,hit,started}
+}
+function enter({r,hit,started}){
+ meta=r.meta;trades=r.trades;pictures=r.pictures||null;
+ document.body.classList.add('open');resetTimer();
+ last=hit?'Đang kiểm tra cập nhật…':'Đã tải dữ liệu trực tuyến';
+ home();
+ entryTiming=(hit?'Bản mã hóa':'Trực tuyến')+' · '+((performance.now()-started)/1000).toFixed(2)+' giây';
+ statusText(last);
+ if(hit)sync(true).catch(()=>statusText('Đang dùng bản đã lưu · Chưa đồng bộ'));
+ else cacheOverview()
+}
+
+async function sync(refresh=false){
  if(syncing||saving||dirty)return;syncing=true;
  try{
- const r=await api('overview');if(dirty||saving||pop.open||current==='quiz'||r.meta.revision<meta.revision)return;
- if(!current||r.meta.revision!==meta.revision||Object.keys(r.trades).length!==Object.keys(trades).length){
- meta=r.meta;trades=r.trades;home()
+ const r=await api('overview');
+ if(!unlocked||r.meta.revision<meta.revision)return;
+ const changed=r.meta.revision!==meta.revision||Object.keys(r.trades).length!==Object.keys(trades).length||Object.keys(r.trades).some(id=>trades[id]?.pnl!==r.trades[id].pnl||trades[id]?.end!==r.trades[id].end);
+ if(dirty||saving||pop.open||current==='quiz'){
+  if(changed)statusText('Có cập nhật mới · Hãy đồng bộ sau khi chỉnh sửa');
+  else statusText('Đã đồng bộ lúc '+new Date().toLocaleTimeString('vi-VN'));
+  return
  }
- last='Đã đồng bộ lúc '+new Date().toLocaleTimeString('vi-VN');if($('#state'))$('#state').textContent=last
+ if(changed||refresh!==true){
+ meta=r.meta;trades=r.trades;pictures=r.pictures||null;home()
+ }
+ cacheOverview();statusText('Đã đồng bộ lúc '+new Date().toLocaleTimeString('vi-VN'))
  }finally{syncing=false}
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&meta&&!current)sync()});
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 setInterval(()=>{if(meta&&!document.hidden&&!current&&!pop.open)sync()},90000);
 async function save(next,extra={}){
- const r=await api('save',{meta:next,...extra});next.revision=r.revision;meta=next;resetTimer()
+ const r=await api('save',{meta:next,...extra});next.revision=r.revision;meta=next;pictures=r.pictures||null;resetTimer();
+ if(extra.images&&pictures?.[extra.id])seal(pictures[extra.id],extra.images).catch(()=>{});
+ await cacheOverview()
 }
 const node=id=>meta.nodes.find(n=>n.id===id);
 function chain(id){let a=[];while(id&&node(id)&&a.length<=meta.nodes.length){a.unshift(id);id=node(id).parent}return a}
@@ -106,7 +193,7 @@ function home(){
  observer?.disconnect();seq++;current='';dirty=false;editing=null;
  const active=Object.values(filter).filter(Boolean).length;
  app.innerHTML='<div class="deskhead"><h1>Nhật ký giao dịch</h1><div class="deskTabs">'+[['library','Tổng quan'],['groups','Quản lý lý do']].map(([id,v])=>button(id,v,id===view?'active':'')).join('')+'</div><span class="space"></span><small id="state">'+esc(last)+'</small>'+button('sync','Đồng bộ')+button('filters','Bộ lọc'+(active?' · '+active:''),active?'active':'')+button('quiz','Ôn bài','primary')+'</div><div id="body"></div>';
- on('sync',sync);on('quiz',()=>{if(leave()){dirty=false;editing=null;seq++;observer?.disconnect();quiz()}});on('filters',showFilters);
+ $('#state').title=entryTiming;on('sync',sync);on('quiz',()=>{if(leave()){dirty=false;editing=null;seq++;observer?.disconnect();quiz()}});on('filters',showFilters);
  for(const k of ['library','groups'])on(k,()=>{if(leave()){remember='';view=k;home()}});
  const body=$('#body'),ids=eligible();
  if(view==='groups')return groups(body);
@@ -363,7 +450,7 @@ async function choose(id){
  checks(n.groups);$('#notes').oninput=()=>dirty=true;$('#save').disabled=true;
  on('newNode',()=>nodeForm('',checked().at(-1)||'',uid=>{checks([...checked(),uid]);dirty=true}));
  let images;
- try{images=await api('images',{id})}catch(e){if(ticket===seq)$('#pic').textContent='Không đọc được ảnh. Mở lại lệnh để thử lại.';throw e}
+ try{images=await photos(id)}catch(e){if(ticket===seq)$('#pic').textContent='Không đọc được ảnh. Mở lại lệnh để thử lại.';throw e}
  if(ticket!==seq)return;
  editing={images,labels:{...n.labels}};photo(images['15']?'15':images['3']?'3':'15');
  $('#file').onchange=e=>{const f=e.target.files[0];e.target.value='';attachFile(f)};
@@ -394,7 +481,7 @@ async function quiz(){
  }
  app.innerHTML=button('back','← Nhật ký','link')+'<h1>Ôn bài</h1><div class="split">'+charts(t)+'<div class="panel"><h2>'+esc(t.symbol)+'</h2><p>Đây là trường hợp nào? Bạn sẽ xử lý thế nào và vì sao?</p><textarea id="answer" placeholder="Viết nhận định trước khi xem lại…" rows="6"></textarea><small>Nhận định ôn tập chỉ giữ trong lượt này.</small><div class="bar pad">'+button('reveal','Xem lại giao dịch','primary')+button('next','Lệnh khác →')+'</div><div id="result"></div></div></div>';
  scrollTo(0,0);mountCharts(t);on('back',home);on('next',quiz);
- on('reveal',async()=>{const result=$('#result'),n=meta.notes[id],imgs=await api('images',{id});if(!result.isConnected)return;
+ on('reveal',async()=>{const result=$('#result'),n=meta.notes[id],imgs=await photos(id);if(!result.isConnected)return;
  $('#reveal').disabled=true;$('#answer').readOnly=true;
  result.innerHTML=tradeHead(t)+pills(n)+(n?Object.entries(fields).map(([k,v])=>'<h3>'+v+'</h3><p class="note">'+esc(n[k]||'—')+'</p>').join(''):'<p>Chưa có ghi chú.</p>')+frames.map(k=>imgs[k]?'<img alt="'+esc(n?.labels?.[k]||'Ảnh ghi chú')+'" src="'+imgs[k]+'">':'').join('')+button('edit','Mở ghi chú');
  result.querySelectorAll('img').forEach(im=>clickable(im,()=>enlarge('Ảnh ghi chú · '+im.alt,null,im.src)));
