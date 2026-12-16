@@ -30,10 +30,38 @@ document.addEventListener('paste',e=>{
 });
 async function lock(auto=false){if(!auto&&dirty&&!confirm('Khóa và bỏ phần chưa lưu?'))return;dirty=false;session++;try{await api('logout')}finally{unlocked='';location.reload()}}
 on('lock',()=>lock());let unlocked='';
+function pendingCurve(form,curve){
+ if(!Array.isArray(curve)||!curve.length||!curve.every(row=>Array.isArray(row)&&/^\d{4}-\d{2}-\d{2}$/.test(row[0])&&Number.isFinite(Date.parse(row[0]))&&Number.isSafeInteger(Math.round(row[1]*100))))return;
+ const rows={},ids=[];
+ let prev=0;
+ curve.forEach(([day,total],i)=>{
+  const id=String(i+1),v=Math.round(total*100);
+  rows[id]={symbol:'Lệnh '+id,side:'',end:Date.parse(day)/1000,pnl:(v-prev)/100,day};
+  ids.push(id);prev=v
+ });
+ form.hidden=true;
+ const pane=document.createElement('section');pane.className='open';
+ pane.innerHTML='<div class="deskhead"><h1>Nhật ký giao dịch</h1><small role="status">Đang mở ghi chú riêng…</small></div><div class="curve"><div class="bar"><div class="wrap"><strong>PnL tích lũy</strong>'+cash(prev/100)+'<small>'+ids.length+' lệnh</small></div></div><div id="rail"><div id="plot"></div></div><div id="hint" hidden></div></div><p id="pendingPick" class="muted" aria-live="polite">Bạn có thể chọn lệnh ngay trên biểu đồ.</p>';
+ form.after(pane);
+ const pick=id=>{
+  const t=rows[id];
+  history.replaceState(null,'',location.pathname+location.search+'#close='+id+'/'+t.day+'/'+Math.round(t.pnl*100));
+  $('#pendingPick').textContent='Đã chọn lệnh '+id+' · '+t.day.split('-').reverse().join('/')+' · '+t.pnl.toFixed(2)+' USD';
+  for(const b of pane.querySelectorAll('.point'))b.setAttribute('aria-pressed',String(b.dataset.id===id))
+ };
+ const draw=()=>{if(pane.isConnected)renderCurve(rows,ids,pick,location.hash.split('/')[0].slice(7))};
+ draw();observer=new ResizeObserver(draw);observer.observe($('#rail'));
+ return ()=>{observer?.disconnect();pane.remove();form.hidden=false}
+}
 async function start(){
+ const curve=fetch('./fund.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(v=>v?.curve).catch(()=>null);
+
  app.innerHTML='<form class="login panel"><div class="eyebrow">Vũ Trụ Trading</div><h1>Nhật ký</h1><p class="muted">Mở khóa để xem và ghi lại từng giao dịch.</p><label for="pass">Mật khẩu nhật ký</label><input id="pass" type="password" required autocomplete="current-password" autofocus><button class="primary">Mở khóa</button></form>';
- $('form').onsubmit=async e=>{e.preventDefault();const submit=$('form button');submit.disabled=true;submit.textContent='Đang mở nhật ký…';submit.setAttribute('aria-busy','true');
- try{const data=await api('login',{unlock:$('#pass').value,overview:true});unlocked=data.token;$('#pass').value='';await enter(data)}catch(err){unlocked='';msg(err.message)}finally{submit.disabled=false;submit.textContent='Mở khóa';submit.removeAttribute('aria-busy')}}
+ $('form').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,submit=form.querySelector('button');if(submit.disabled)return;
+ let active=true,undo;
+ const timer=setTimeout(async()=>{const rows=await curve;if(active&&form.isConnected)undo=pendingCurve(form,rows)},120);
+ submit.disabled=true;submit.textContent='Đang mở nhật ký…';submit.setAttribute('aria-busy','true');
+ try{const data=await api('login',{unlock:$('#pass').value,overview:true});active=false;unlocked=data.token;$('#pass').value='';await enter(data)}catch(err){undo?.();unlocked='';$('#pass')?.focus();msg(err.message)}finally{active=false;clearTimeout(timer);submit.disabled=false;submit.textContent='Mở khóa';submit.removeAttribute('aria-busy')}}
 }
 async function enter(data){
  const r=data.meta?data:await api('load');if(r.manifest||r.install)throw Error('Kết nối kho riêng đang gián đoạn. Hãy thử lại sau.');meta=r.meta;trades=r.trades;document.body.classList.add('open');resetTimer();
@@ -99,7 +127,8 @@ function showFilters(){
  function apply(f){if(!leave())return;filter=f;remember='';pop.close();home()}
  on('clear',()=>apply({}));on('applyFilter',()=>apply({text:$('#find').value.trim(),...Object.fromEntries(all('[data-filter]').map(el=>[el.dataset.filter,el.value]))}))
 }
-function drawCurve(){
+function drawCurve(){renderCurve(trades,order,choose,current)}
+function renderCurve(trades,order,choose,current){
  const plot=$('#plot'),rail=$('#rail');if(!plot||!rail.clientWidth)return;
  const width=rail.clientWidth,height=rail.clientHeight-3,compact=width<520;
  plot.style.width=width+'px';
@@ -136,7 +165,7 @@ function drawCurve(){
  b.onfocus=b.onmouseenter=()=>{const tip=$('#hint'),r=b.getBoundingClientRect();tip.innerHTML='<strong>'+esc(t.symbol)+' · '+t.side+'</strong> '+cash(t.pnl)+'<br>'+date(t.end)+' · Lũy kế '+values[i+1].toFixed(2)+' $';tip.hidden=false;tip.style.left=Math.max(6,Math.min(innerWidth-tip.offsetWidth-6,r.left-tip.offsetWidth/2))+'px';tip.style.top=Math.max(5,r.top-tip.offsetHeight-4)+'px'};
  b.onblur=b.onmouseleave=()=>$('#hint')?.setAttribute('hidden','')
  });
- rail.onscroll=()=>$('#hint').hidden=true;markPoint()
+ rail.onscroll=()=>{if($('#hint'))$('#hint').hidden=true};if(meta)markPoint()
 }
 function markPoint(){
  all('.point').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===current)));
