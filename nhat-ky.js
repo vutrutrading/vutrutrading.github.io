@@ -32,16 +32,17 @@ async function lock(auto=false){if(!auto&&dirty&&!confirm('Khóa và bỏ phần
 on('lock',()=>lock());let unlocked='';
 async function start(){
  app.innerHTML='<form class="login panel"><div class="eyebrow">Vũ Trụ Trading</div><h1>Nhật ký</h1><p class="muted">Mở khóa để xem và ghi lại từng giao dịch.</p><label for="pass">Mật khẩu nhật ký</label><input id="pass" type="password" required autocomplete="current-password" autofocus><button class="primary">Mở khóa</button></form>';
- $('form').onsubmit=async e=>{e.preventDefault();const submit=$('form button');submit.disabled=true;try{unlocked=(await api('login',{unlock:$('#pass').value})).token;$('#pass').value='';await enter()}catch(err){unlocked='';msg(err.message)}finally{submit.disabled=false}}
+ $('form').onsubmit=async e=>{e.preventDefault();const submit=$('form button');submit.disabled=true;submit.textContent='Đang mở nhật ký…';submit.setAttribute('aria-busy','true');
+ try{const data=await api('login',{unlock:$('#pass').value,overview:true});unlocked=data.token;$('#pass').value='';await enter(data)}catch(err){unlocked='';msg(err.message)}finally{submit.disabled=false;submit.textContent='Mở khóa';submit.removeAttribute('aria-busy')}}
 }
-async function enter(){
- const r=await api('load');if(r.manifest||r.install)throw Error('Kết nối kho riêng đang gián đoạn. Hãy thử lại sau.');meta=r.meta;trades=r.trades;document.body.classList.add('open');resetTimer();
+async function enter(data){
+ const r=data.meta?data:await api('load');if(r.manifest||r.install)throw Error('Kết nối kho riêng đang gián đoạn. Hãy thử lại sau.');meta=r.meta;trades=r.trades;document.body.classList.add('open');resetTimer();
  last='Đã tải dữ liệu trực tuyến';home()
 }
 async function sync(){
  if(syncing||saving||dirty)return;syncing=true;
  try{
- const r=await api('sync');if(dirty||saving||pop.open||current==='quiz'||r.meta.revision<meta.revision)return;
+ const r=await api('overview');if(dirty||saving||pop.open||current==='quiz'||r.meta.revision<meta.revision)return;
  if(!current||r.meta.revision!==meta.revision||Object.keys(r.trades).length!==Object.keys(trades).length){
  meta=r.meta;trades=r.trades;home()
  }
@@ -347,11 +348,21 @@ async function choose(id){
  })
 }
 let previous='';
-function quiz(){
+async function quiz(){
  let ids=eligible();
  if(!ids.length)return msg('Không có lệnh trong bộ lọc này.');
  if(ids.length>1)ids=ids.filter(i=>i!==previous);
  const id=ids[Math.floor(Math.random()*ids.length)],t=trades[id];current='quiz';previous=id;
+ if(!t.chart){
+ const ticket=++seq;
+ app.innerHTML=button('back','← Nhật ký','link')+'<p role="status">Đang tải biểu đồ ôn bài…</p>';
+ on('back',home);
+ try{
+ const chartsById=await api('charts');
+ if(ticket!==seq||current!=='quiz')return;
+ for(const [key,trade] of Object.entries(trades))trade.chart=chartsById[key]||{};
+ }catch(e){if(ticket===seq){home();msg(e.message)}return}
+ }
  app.innerHTML=button('back','← Nhật ký','link')+'<h1>Ôn bài</h1><div class="split">'+charts(t)+'<div class="panel"><h2>'+esc(t.symbol)+'</h2><p>Đây là trường hợp nào? Bạn sẽ xử lý thế nào và vì sao?</p><textarea id="answer" placeholder="Viết nhận định trước khi xem lại…" rows="6"></textarea><small>Nhận định ôn tập chỉ giữ trong lượt này.</small><div class="bar pad">'+button('reveal','Xem lại giao dịch','primary')+button('next','Lệnh khác →')+'</div><div id="result"></div></div></div>';
  scrollTo(0,0);mountCharts(t);on('back',home);on('next',quiz);
  on('reveal',async()=>{const result=$('#result'),n=meta.notes[id],imgs=await api('images',{id});if(!result.isConnected)return;
