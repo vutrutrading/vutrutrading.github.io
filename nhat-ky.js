@@ -10,7 +10,7 @@ function msg(s){const tip=$('#toast');(pop.open?pop:document.body).append(tip);t
 function modal(html,wide=false){document.body.append($('#toast'));pop.className=wide?'wide':'';pop.innerHTML='<div class="row"><span class="eyebrow">Vũ Trụ Trading</span>'+button('closePop','Đóng ×')+'</div>'+html;on('closePop',()=>pop.close());if(!pop.open)pop.showModal()}
 pop.onclose=()=>{document.body.append($('#toast'));pop.innerHTML=''};
 async function api(action,data={}){
- const r=await fetch('https://vutrutrading-nhatky.kh-ng-gian-l-9481.chatgpt.site/api/'+action,{method:'POST',headers:{'Content-Type':'application/json','X-Journal-Session':unlocked},body:JSON.stringify(data)});
+ const r=await fetch('https://vutrutrading-nhatky.kh-ng-gian-l-9481.chatgpt.site/api/'+action,{method:'POST',headers:action==='login'?{'Content-Type':'text/plain'}:{'Content-Type':'application/json','X-Journal-Session':unlocked},body:JSON.stringify(data)});
  if(r.status===401){location.reload();throw Error('Phiên đã khóa.')}
  if(!r.ok)throw Error((await r.json()).error||'Không thể kết nối nhật ký.');
  return action==='backup'?r.blob():r.json()
