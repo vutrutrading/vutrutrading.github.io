@@ -1,45 +1,7 @@
 {
  "schema": 2,
- "updated": "2026-12-29T22:03+07:00",
+ "updated": "2026-12-30T04:51+07:00",
  "events": [
-  {
-   "code": "BCM",
-   "ex": "2026-12-30",
-   "estimated": false,
-   "record": "2026-12-31",
-   "url": "https://vsdc.vn/vi/ad/204226",
-   "shares": 14.0,
-   "trade": "",
-   "meeting": "2026-06-25",
-   "proof": "https://becamex.com.vn/wp-content/uploads/2026/12/20261218-BCM-CHOT-DANH-SACH-CO-DONG-DE-TRA-CO-TUC-BANG-CO-PHIEU-DK.pdf#page=3"
-  },
-  {
-   "code": "FIC",
-   "ex": "2026-12-30",
-   "estimated": false,
-   "record": "2026-12-31",
-   "url": "https://vsdc.vn/vi/ad/204232",
-   "cash": 300.0,
-   "pay": "2027-03-31"
-  },
-  {
-   "code": "HTC",
-   "ex": "2026-12-30",
-   "estimated": false,
-   "record": "2026-12-31",
-   "url": "https://vsdc.vn/vi/ad/204234",
-   "cash": 300.0,
-   "pay": "2027-01-14"
-  },
-  {
-   "code": "SBM",
-   "ex": "2026-12-30",
-   "estimated": false,
-   "record": "2026-12-31",
-   "url": "https://vsdc.vn/vi/ad/204243",
-   "cash": 1000.0,
-   "pay": "2027-01-18"
-  },
   {
    "code": "CDG",
    "ex": "2027-01-04",
@@ -115,6 +77,15 @@
    "pay": "2027-01-20"
   },
   {
+   "code": "DLT",
+   "ex": "2027-01-07",
+   "estimated": true,
+   "record": "2027-01-08",
+   "url": "https://vsdc.vn/vi/ad/204423",
+   "shares": 117.39,
+   "trade": ""
+  },
+  {
    "code": "DPH",
    "ex": "2027-01-07",
    "estimated": false,
@@ -187,20 +158,16 @@
    "state": "Đi ngang",
    "week": "2026-12-25"
   },
-  "BCM": {
-   "state": "Giảm",
+  "CDG": {
+   "state": "Đi ngang",
    "week": "2026-12-25"
   },
-  "CDG": {
+  "DLT": {
    "state": "Đi ngang",
    "week": "2026-12-25"
   },
   "DPH": {
    "state": "Đi ngang",
-   "week": "2026-12-25"
-  },
-  "FIC": {
-   "state": "Tăng",
    "week": "2026-12-25"
   },
   "HAM": {
@@ -213,10 +180,6 @@
   },
   "HNA": {
    "state": "Đi ngang",
-   "week": "2026-12-25"
-  },
-  "HTC": {
-   "state": "Tăng",
    "week": "2026-12-25"
   },
   "ICN": {
@@ -236,10 +199,6 @@
    "week": "2026-12-25"
   },
   "RTB": {
-   "state": "Đi ngang",
-   "week": "2026-12-25"
-  },
-  "SBM": {
    "state": "Đi ngang",
    "week": "2026-12-25"
   },
