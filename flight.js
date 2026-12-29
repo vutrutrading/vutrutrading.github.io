@@ -284,6 +284,11 @@ if(gl){
    body.scale.setScalar([.43,.32,.55,.48][k]);
    body.position.set(r*Math.cos(a),r*.344*Math.sin(a),r*.939*Math.sin(a))
   })
+ }else if(i===4){
+  // Keep the satellite on a steep orbit inside the sky margin.
+  const a=.18*clock+.6,x=.37*Math.sin(a),y=1.52*Math.cos(a);
+  moon.scale.setScalar(.65);
+  moon.position.set(.863*x-.506*y,.506*x+.863*y,1.47*Math.sin(a));
  }else moon.position.set(...orbit(i));
  });
  flight.center.value.set(cx-.5,.5-cy);
@@ -303,7 +308,7 @@ if(gl){
  ctx.save();ctx.translate(x*w,y*h);ctx.rotate(-.32);ctx.scale(r*h,r*h);
  const g=ctx.createRadialGradient(i?.7:-.7,-.65,0,0,0,1.22);
  [i?'#ddffff':'#fff7df',i===4?'#16c6b8':i===2?'#cf552d':i?'#229fdb':'#d89953','#0a0d24','#010212'].forEach((c,j)=>g.addColorStop(j/3,c));
- const [mx,my,mz]=orbit(i);
+ const [mx,my,mz]=i===4?[.38*Math.sin(clock*.18),1.47*Math.cos(clock*.18),Math.sin(clock*.18)]:orbit(i);
  const satellite=()=>{ctx.fillStyle=i?'#9dbbd7':'#e1bd91';ctx.beginPath();ctx.arc(mx,-my,.134,0,Math.PI*2);ctx.fill()};
  if(mz<0)satellite();
  ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,1,0,Math.PI*2);ctx.fill();
