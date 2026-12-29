@@ -3,7 +3,7 @@ const canvas=document.querySelector('.sky canvas'),main=document.querySelector('
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const gl=window.THREE&&canvas.getContext('webgl2',{alpha:false,depth:false,antialias:false});
 const motionSpeed=1.2;
-const galaxyRate=1.10;
+const galaxyRate=1.05;
 let time=0,last=0,draw,resize;
 const stars=[],N=1700;
 let seed=513;
