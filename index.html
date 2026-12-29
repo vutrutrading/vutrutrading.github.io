@@ -31,6 +31,7 @@ article{width:min(80%,1050px);max-height:76%;overflow:auto;scrollbar-width:thin}
 .star{margin-bottom:1.4vh}
 @media(max-width:700px){nav a:first-child{display:block}h1{font-size:min(15vw,9vh);line-height:1.16}.sky{background-position:69% center}.hero{top:26%}.star{font-size:16px}}
 @media(max-width:520px){header nav{gap:clamp(7px,3vw,15px)}header nav a{font-size:clamp(10px,3vw,12px)}}</style><link rel="stylesheet" href="fund.css?v=1"><link rel="stylesheet" href="flight.css?v=6"><link rel="stylesheet" href="forex.css?v=7"><link rel="stylesheet" href="scenes.css?v=2"><link rel="stylesheet" href="orbit.css?v=3">
+<link rel="stylesheet" href="stocks.css?v=1">
 <svg width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none">
  <defs>
   <filter id="bull-cut" color-interpolation-filters="sRGB">
@@ -41,13 +42,31 @@ article{width:min(80%,1050px);max-height:76%;overflow:auto;scrollbar-width:thin}
   </filter>
  </defs>
 </svg>
-<header><nav><a href="#home">Trang chủ</a><a href="#forex">Tin Forex</a><a href="#video">Góc nhìn</a><a href="#quy">Quỹ</a><a href="#journal">Nhật ký</a></nav></header>
+<header><nav><a href="#home">Trang chủ</a><a href="#forex">Tin Forex</a><a href="#chung-khoan">Chứng khoán</a><a href="#video">Góc nhìn</a><a href="#quy">Quỹ</a><a href="#journal">Nhật ký</a></nav></header>
 <div class="sky"><canvas></canvas></div><div class="atmosphere" aria-hidden="true"><i></i><i></i><i></i><i></i></div><canvas id="space" aria-hidden="true"></canvas>
 <main>
 <section id="home">
 <div class="hero"><div class="star" aria-hidden="true">✦</div><h1>Vũ Trụ <em>Trading</em></h1></div>
 <a class="next" href="#forex"><i class="mouse"></i>Cuộn để khám phá</a></section>
-<section id="forex"><article class="forex" aria-labelledby="fx-title">
+<section id="forex"><article class="forex" aria-label="Lịch thị trường">
+<div id="stocks" hidden>
+<div class="fx-top"><h2>Lịch <em>cổ tức</em></h2><button popovertarget="legend">Cách đọc ⓘ</button></div>
+<div id="legend" popover><button popovertarget="legend" popovertargetaction="hide">Đóng</button>
+<h3>Lịch chứng khoán Việt Nam</h3>
+<p>Chọn mã để xem nguồn. Ngày ĐHĐCĐ chỉ hiện khi có tài liệu xác nhận. Dấu — nghĩa là chưa có dữ liệu hoặc không áp dụng.</p>
+<p>Đề xuất và lịch dự kiến có thể thay đổi. GDKHQ là ngày giao dịch không hưởng quyền. Muốn hưởng quyền, cần mua trước ngày này. Ngày có dấu * là ước tính, cần đối chiếu thông báo của Sở.</p>
+<p>Tiền mặt tính trên mệnh giá 10.000 đồng. Chia CP tính trên số cổ phiếu đang sở hữu. Ngày chốt quyền khác ngày được giao dịch cổ phiếu mới.</p>
+<p>W1 dùng giá đóng cửa điều chỉnh của tuần đã kết thúc. Tăng khi giá trên trung bình 4 tuần, trung bình 4 tuần trên trung bình 10 tuần và giá cao hơn 10 tuần trước. Giảm khi ngược lại. Các trường hợp khác là đi ngang.</p>
+<p>Dữ liệu từ Fingami, VSDC và CafeF. Phạm vi phụ thuộc bản tin và tài liệu đọc được. Kiểm tra nguồn trước khi giao dịch.</p></div>
+<div class="st-tools"><input id="ticker" aria-label="Tìm mã cổ phiếu" placeholder="Tìm mã CK" maxlength="8" autocomplete="off">
+<select id="stage" aria-label="Trạng thái"><option value="">Tất cả trạng thái</option><option value="open">Còn kịp mua</option><option>Đề xuất</option><option>Dự kiến</option><option>Đã duyệt</option><option>Đã có lịch</option><option>Chờ trả</option><option>Đã qua GDKHQ</option><option>Đã đến ngày trả</option></select>
+<select id="kind" aria-label="Hình thức"><option value="">Tiền mặt / CP</option><option value="cash">Tiền mặt</option><option value="shares">Chia CP</option></select>
+<select id="weekly" aria-label="Xu hướng W1"><option value="">Mọi xu hướng W1</option><option>Tăng</option><option>Đi ngang</option><option>Giảm</option></select>
+<button id="st-reset">Đặt lại</button></div>
+<div id="st-data" aria-live="polite">Đang tải lịch…</div>
+<div class="st-bottom"><small id="st-time"></small><div><button id="st-prev" aria-label="Trang trước">←</button> <span id="st-count"></span> <button id="st-next" aria-label="Trang sau">→</button></div></div>
+</div>
+<div id="forexContent">
 <div class="fx-top"><h2 id="fx-title">Tin <em>Forex</em></h2>
 <button id="fx-help" popovertarget="fx-guide">Tác động USD ⓘ</button>
 <div id="fx-guide" popover>
@@ -62,7 +81,7 @@ article{width:min(80%,1050px);max-height:76%;overflow:auto;scrollbar-width:thin}
 <div id="fx-events" aria-live="polite"></div>
 <div class="fx-pager"><div id="fx-nav"><button type="button" id="fx-prev" aria-label="Xem các tin gần hơn">←</button><span id="fx-count"></span><button type="button" id="fx-more" aria-label="Xem thêm tin sắp tới">→</button></div></div>
 
-</article></section>
+</div></article></section>
 <section id="video"><article><h2>Góc nhìn<br><em>liên thị trường</em></h2><div id="clips"></div><a class="more" href="#home">Về đầu trang ↑</a></article></section>
 <section id="quy"><article aria-labelledby="fund-title">
 <h2 id="fund-title">Hành trình <em>trade quỹ</em></h2>
@@ -86,6 +105,6 @@ const initialCalendar={"updatedAt":"2026-12-12T04:15:20Z","missing":[],"events":
 for(const [title,url] of [["Si\u00eau IPO Anthropic h\u00fat ti\u1ec1n \u2014 BTC th\u1ee7ng n\u1ec1n $64K (H1)", "https://www.tiktok.com/@wayturtles/video/7709768257372261652"], ["ETF Ph\u1ed1 Wall x\u1ea3 $240M \u00b7 MSTR -3.55% \u2014 N\u1ec1n $64K \u0111\u00e3 g\u00e3y", "https://www.tiktok.com/@wayturtles/video/7709728229594058005"], ["C\u1eadp nh\u1eadt V\u00e0ng (GC=F) ng\u00e0y 17/11 \u00b7 Khung H1", "https://www.tiktok.com/@wayturtles/video/7708966808048454964"]]){
 const a=document.createElement('a');a.className='video';a.href=url;a.target='_blank';a.rel='noopener';a.textContent=title;const icon=document.createElement('span');icon.textContent='↗';a.append(icon);$('#clips').append(a)
 }
-</script><script defer src="flight.js?v=15"></script><script defer src="forex.js?v=6"></script><script defer src="fund.js?v=2"></script><script defer src="orbit.js?v=3"></script></html>
+</script><script defer src="flight.js?v=16"></script><script defer src="forex.js?v=6"></script><script defer src="fund.js?v=2"></script><script defer src="orbit.js?v=3"></script><script defer src="stocks.js?v=1"></script></html>
 
 

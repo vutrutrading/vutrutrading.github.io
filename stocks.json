@@ -1,0 +1,894 @@
+{
+ "updated": "2026-12-29T13:05+07:00",
+ "events": [
+  {
+   "code": "SIV",
+   "ex": "2026-12-27",
+   "estimated": false,
+   "record": "2026-12-28",
+   "url": "https://fingami.io.vn/co-phieu/SIV/co-tuc",
+   "cash": 1000.0,
+   "pay": "2027-01-25"
+  },
+  {
+   "code": "VGT",
+   "ex": "2026-12-25",
+   "estimated": false,
+   "record": "2026-12-28",
+   "url": "https://fingami.io.vn/co-phieu/VGT/co-tuc",
+   "cash": 500.0,
+   "pay": "2027-01-27"
+  },
+  {
+   "code": "DVN",
+   "ex": "2026-12-25",
+   "estimated": false,
+   "record": "2026-12-28",
+   "url": "https://fingami.io.vn/co-phieu/DVN/co-tuc",
+   "cash": 1000.0,
+   "pay": "2027-01-27"
+  },
+  {
+   "code": "CMD",
+   "ex": "2026-12-25",
+   "estimated": false,
+   "record": "2026-12-28",
+   "url": "https://fingami.io.vn/co-phieu/CMD/co-tuc",
+   "cash": 1600.0,
+   "pay": "2027-01-22"
+  },
+  {
+   "code": "ADP",
+   "ex": "2026-12-25",
+   "estimated": false,
+   "record": "2026-12-28",
+   "url": "https://fingami.io.vn/co-phieu/ADP/co-tuc",
+   "cash": 800.0,
+   "pay": "2027-01-14"
+  },
+  {
+   "code": "TDB",
+   "ex": "2026-12-24",
+   "estimated": false,
+   "record": "2026-12-25",
+   "url": "https://vsdc.vn/ad/203034",
+   "cash": 1500.0,
+   "pay": "2027-01-15"
+  },
+  {
+   "code": "DHG",
+   "ex": "2026-12-24",
+   "estimated": false,
+   "record": "2026-12-25",
+   "url": "https://vsdc.vn/ad/203484",
+   "cash": 6000.0,
+   "pay": "2027-04-14"
+  },
+  {
+   "code": "DHC",
+   "ex": "2026-12-24",
+   "estimated": false,
+   "record": "2026-12-25",
+   "url": "https://vsdc.vn/ad/204056",
+   "cash": 1000.0,
+   "pay": "2027-01-22"
+  },
+  {
+   "code": "A32",
+   "ex": "2026-12-24",
+   "estimated": false,
+   "record": "2026-12-25",
+   "url": "https://vsdc.vn/ad/203881",
+   "cash": 1000.0,
+   "pay": "2027-01-15"
+  },
+  {
+   "code": "VRG",
+   "ex": "2026-12-23",
+   "estimated": false,
+   "record": "2026-12-24",
+   "url": "https://fingami.io.vn/co-phieu/VRG/co-tuc",
+   "shares": 23.4907,
+   "trade": ""
+  },
+  {
+   "code": "DM7",
+   "ex": "2026-12-23",
+   "estimated": false,
+   "record": "2026-12-24",
+   "url": "https://vsdc.vn/ad/203721",
+   "cash": 1500.0,
+   "pay": "2027-01-11"
+  },
+  {
+   "code": "CMG",
+   "ex": "2026-12-23",
+   "estimated": false,
+   "record": "2026-12-24",
+   "url": "https://fingami.io.vn/co-phieu/CMG/co-tuc",
+   "shares": 10.0,
+   "trade": ""
+  },
+  {
+   "code": "CCI",
+   "ex": "2026-12-23",
+   "estimated": false,
+   "record": "2026-12-24",
+   "url": "https://vsdc.vn/ad/203792",
+   "cash": 600.0,
+   "pay": "2027-01-25"
+  },
+  {
+   "code": "TMB",
+   "ex": "2026-12-22",
+   "estimated": false,
+   "record": "2026-12-23",
+   "url": "https://fingami.io.vn/co-phieu/TMB/co-tuc",
+   "shares": 183.0,
+   "trade": "",
+   "cash": 24141.88,
+   "pay": "2026-12-31"
+  },
+  {
+   "code": "EME",
+   "ex": "2026-12-22",
+   "estimated": false,
+   "record": "2026-12-23",
+   "url": "https://vsdc.vn/ad/203964",
+   "cash": 700.0,
+   "pay": "2026-12-30"
+  },
+  {
+   "code": "BMI",
+   "ex": "2026-12-22",
+   "estimated": false,
+   "record": "2026-12-23",
+   "url": "https://fingami.io.vn/co-phieu/BMI/co-tuc",
+   "cash": 500.0,
+   "pay": "2027-03-25"
+  },
+  {
+   "code": "VTZ",
+   "ex": "2026-12-21",
+   "estimated": false,
+   "record": "2026-12-22",
+   "url": "https://fingami.io.vn/co-phieu/VTZ/co-tuc",
+   "shares": 10.0,
+   "trade": ""
+  },
+  {
+   "code": "THG",
+   "ex": "2026-12-21",
+   "estimated": false,
+   "record": "2026-12-22",
+   "url": "https://fingami.io.vn/co-phieu/THG/co-tuc",
+   "cash": 700.0,
+   "pay": "2027-01-14"
+  },
+  {
+   "code": "IRC",
+   "ex": "2026-12-21",
+   "estimated": false,
+   "record": "2026-12-22",
+   "url": "https://fingami.io.vn/co-phieu/IRC/co-tuc",
+   "cash": 350.0,
+   "pay": "2026-12-28"
+  },
+  {
+   "code": "IDV",
+   "ex": "2026-12-21",
+   "estimated": false,
+   "record": "2026-12-22",
+   "url": "https://fingami.io.vn/co-phieu/IDV/co-tuc",
+   "cash": 1000.0,
+   "pay": "2027-01-08"
+  },
+  {
+   "code": "HPP",
+   "ex": "2026-12-21",
+   "estimated": false,
+   "record": "2026-12-22",
+   "url": "https://fingami.io.vn/co-phieu/HPP/co-tuc",
+   "cash": 1000.0,
+   "pay": "2027-01-25"
+  },
+  {
+   "code": "DHP",
+   "ex": "2026-12-21",
+   "estimated": false,
+   "record": "2026-12-22",
+   "url": "https://vsdc.vn/ad/203821",
+   "cash": 500.0,
+   "pay": "2027-01-22"
+  },
+  {
+   "code": "FPT",
+   "meeting": "2026-04-16",
+   "ex": "2026-05-28",
+   "record": "2026-05-29",
+   "pay": "2026-06-10",
+   "cash": 1000,
+   "url": "https://vsdc.vn/vi/ad/195957"
+  },
+  {
+   "code": "FPT",
+   "meeting": "2026-04-16",
+   "ex": "2026-09-21",
+   "record": "2026-09-22",
+   "shares": 10,
+   "trade": "2026-11-12",
+   "url": "https://vsdc.vn/vi/ad/200218"
+  },
+  {
+   "code": "FPT",
+   "ex": "2026-11-27",
+   "record": "2026-11-30",
+   "pay": "2026-12-10",
+   "cash": 1000,
+   "url": "https://vsdc.vn/vi/ad/202790"
+  },
+  {
+   "code": "BMP",
+   "meeting": "2026-04-28",
+   "ex": "2026-05-19",
+   "record": "2026-05-20",
+   "pay": "2026-06-10",
+   "cash": 8360,
+   "url": "https://vsdc.vn/vi/ad/195357"
+  },
+  {
+   "code": "ACB",
+   "meeting": "2026-04-09",
+   "ex": "2026-06-15",
+   "record": "2026-06-16",
+   "pay": "2026-06-23",
+   "cash": 700,
+   "shares": 13,
+   "url": "https://vsdc.vn/vi/ad/196524"
+  },
+  {
+   "code": "CLX",
+   "ex": "2026-12-29",
+   "estimated": false,
+   "record": "2026-12-30",
+   "url": "https://vsdc.vn/ad/203893",
+   "cash": 500.0,
+   "pay": "2027-04-15"
+  },
+  {
+   "code": "GEE",
+   "ex": "2026-12-29",
+   "estimated": false,
+   "record": "2026-12-30",
+   "url": "https://vsdc.vn/ad/204244",
+   "cash": 500.0,
+   "pay": "2027-01-21"
+  },
+  {
+   "code": "KSV",
+   "ex": "2026-12-29",
+   "estimated": false,
+   "record": "2026-12-30",
+   "url": "https://fingami.io.vn/co-phieu/KSV/co-tuc",
+   "cash": 1713.43,
+   "pay": "2027-01-06"
+  },
+  {
+   "code": "NTP",
+   "ex": "2026-12-29",
+   "estimated": false,
+   "record": "2026-12-30",
+   "url": "https://fingami.io.vn/co-phieu/NTP/co-tuc",
+   "cash": 5000.0,
+   "pay": "2027-01-26"
+  },
+  {
+   "code": "PTM",
+   "ex": "2026-12-29",
+   "estimated": false,
+   "record": "2026-12-30",
+   "url": "https://fingami.io.vn/co-phieu/PTM/co-tuc",
+   "cash": 1000.0,
+   "pay": "2027-01-15"
+  },
+  {
+   "code": "QHD",
+   "ex": "2026-12-29",
+   "estimated": false,
+   "record": "2026-12-30",
+   "url": "https://vsdc.vn/ad/203208",
+   "cash": 2000.0,
+   "pay": "2027-01-18"
+  },
+  {
+   "code": "SHB",
+   "ex": "2026-12-29",
+   "estimated": false,
+   "record": "2026-12-30",
+   "url": "https://fingami.io.vn/co-phieu/SHB/co-tuc",
+   "cash": 600.0,
+   "pay": "2027-01-06"
+  },
+  {
+   "code": "BCM",
+   "ex": "2026-12-30",
+   "estimated": false,
+   "record": "2026-12-31",
+   "url": "https://vsdc.vn/ad/204226",
+   "shares": 14.0,
+   "trade": "",
+   "meeting": "2026-06-25",
+   "proof": "https://becamex.com.vn/wp-content/uploads/2026/12/20261218-BCM-CHOT-DANH-SACH-CO-DONG-DE-TRA-CO-TUC-BANG-CO-PHIEU-DK.pdf#page=3"
+  },
+  {
+   "code": "FIC",
+   "ex": "2026-12-30",
+   "estimated": false,
+   "record": "2026-12-31",
+   "url": "https://vsdc.vn/ad/204232",
+   "cash": 300.0,
+   "pay": "2027-03-31"
+  },
+  {
+   "code": "HTC",
+   "ex": "2026-12-30",
+   "estimated": false,
+   "record": "2026-12-31",
+   "url": "https://vsdc.vn/ad/204234",
+   "cash": 300.0,
+   "pay": "2027-01-14"
+  },
+  {
+   "code": "PAT",
+   "ex": "2026-12-30",
+   "estimated": false,
+   "record": "2026-12-31",
+   "url": "https://fingami.io.vn/co-phieu/PAT/co-tuc",
+   "cash": 6000.0,
+   "pay": "2027-01-15"
+  },
+  {
+   "code": "SBM",
+   "ex": "2026-12-30",
+   "estimated": false,
+   "record": "2026-12-31",
+   "url": "https://vsdc.vn/ad/204243",
+   "cash": 1000.0,
+   "pay": "2027-01-18"
+  },
+  {
+   "code": "TVN",
+   "ex": "2026-12-30",
+   "estimated": true,
+   "record": "2026-12-31",
+   "url": "https://fingami.io.vn/co-phieu/TVN/co-tuc",
+   "cash": 500.0,
+   "pay": ""
+  },
+  {
+   "code": "MVB",
+   "ex": "2026-12-31",
+   "estimated": false,
+   "record": "2027-01-04",
+   "url": "https://fingami.io.vn/co-phieu/MVB/co-tuc",
+   "cash": 340.09,
+   "pay": "2027-01-18"
+  },
+  {
+   "code": "PPH",
+   "ex": "2026-12-31",
+   "estimated": false,
+   "record": "2027-01-04",
+   "url": "https://fingami.io.vn/co-phieu/PPH/co-tuc",
+   "cash": 1500.0,
+   "pay": "2027-01-11"
+  },
+  {
+   "code": "SBH",
+   "ex": "2026-12-31",
+   "estimated": false,
+   "record": "2027-01-04",
+   "url": "https://fingami.io.vn/co-phieu/SBH/co-tuc",
+   "cash": 1000.0,
+   "pay": "2027-01-29"
+  },
+  {
+   "code": "SEB",
+   "ex": "2026-12-31",
+   "estimated": false,
+   "record": "2027-01-04",
+   "url": "https://fingami.io.vn/co-phieu/SEB/co-tuc",
+   "cash": 700.0,
+   "pay": "2027-01-11"
+  },
+  {
+   "code": "CDG",
+   "ex": "2027-01-04",
+   "estimated": false,
+   "record": "2027-01-05",
+   "url": "https://vsdc.vn/ad/204340",
+   "cash": 600.0,
+   "pay": "2027-01-15"
+  },
+  {
+   "code": "CHP",
+   "ex": "2027-01-04",
+   "estimated": false,
+   "record": "2027-01-05",
+   "url": "https://fingami.io.vn/co-phieu/CHP/co-tuc",
+   "cash": 1000.0,
+   "pay": "2027-01-25"
+  },
+  {
+   "code": "HNA",
+   "ex": "2027-01-04",
+   "estimated": false,
+   "record": "2027-01-05",
+   "url": "https://vsdc.vn/ad/202151",
+   "cash": 1600.0,
+   "pay": "2027-01-20"
+  },
+  {
+   "code": "ICN",
+   "ex": "2027-01-04",
+   "estimated": false,
+   "record": "2027-01-05",
+   "url": "https://vsdc.vn/ad/204116",
+   "cash": 1000.0,
+   "pay": "2027-01-25"
+  },
+  {
+   "code": "NTH",
+   "ex": "2027-01-04",
+   "estimated": false,
+   "record": "2027-01-05",
+   "url": "https://fingami.io.vn/co-phieu/NTH/co-tuc",
+   "cash": 1000.0,
+   "pay": "2027-01-20"
+  },
+  {
+   "code": "HAM",
+   "ex": "2027-01-05",
+   "estimated": true,
+   "record": "2027-01-06",
+   "url": "https://vsdc.vn/ad/204359",
+   "cash": 650.0,
+   "pay": "2027-01-25"
+  },
+  {
+   "code": "HC3",
+   "ex": "2027-01-05",
+   "estimated": true,
+   "record": "2027-01-06",
+   "url": "https://vsdc.vn/ad/203797",
+   "cash": 1000.0,
+   "pay": "2027-01-20"
+  },
+  {
+   "code": "IDC",
+   "ex": "2027-01-05",
+   "estimated": false,
+   "record": "2027-01-06",
+   "url": "https://fingami.io.vn/co-phieu/IDC/co-tuc",
+   "cash": 2000.0,
+   "pay": "2027-01-29"
+  },
+  {
+   "code": "RTB",
+   "ex": "2027-01-05",
+   "estimated": false,
+   "record": "2027-01-06",
+   "url": "https://vsdc.vn/ad/204303",
+   "shares": 34.1748,
+   "trade": "",
+   "meeting": "2026-11-25",
+   "proof": "https://owa.hnx.vn/ftp/cims/2026/11_W4/000000017059791_VI_BienbanNghiQuyetDHDCDngay25112026.pdf#page=10"
+  },
+  {
+   "code": "TTD",
+   "ex": "2027-01-05",
+   "estimated": false,
+   "record": "2027-01-06",
+   "url": "https://fingami.io.vn/co-phieu/TTD/co-tuc",
+   "cash": 500.0,
+   "pay": "2027-01-14"
+  },
+  {
+   "code": "VSC",
+   "ex": "2027-01-05",
+   "estimated": false,
+   "record": "2027-01-06",
+   "url": "https://vsdc.vn/ad/204296",
+   "shares": 5.0,
+   "trade": ""
+  },
+  {
+   "code": "APF",
+   "ex": "2027-01-07",
+   "estimated": true,
+   "record": "2027-01-08",
+   "url": "https://vsdc.vn/ad/204357",
+   "cash": 1500.0,
+   "pay": "2027-01-20"
+  },
+  {
+   "code": "DLT",
+   "ex": "2027-01-07",
+   "estimated": true,
+   "record": "2027-01-08",
+   "url": "https://fingami.io.vn/co-phieu/DLT/co-tuc",
+   "shares": 117.39,
+   "trade": ""
+  },
+  {
+   "code": "DPH",
+   "ex": "2027-01-07",
+   "estimated": false,
+   "record": "2027-01-08",
+   "url": "https://vsdc.vn/ad/203702",
+   "cash": 2000.0,
+   "pay": "2027-01-20"
+  },
+  {
+   "code": "TVD",
+   "ex": "2027-01-07",
+   "estimated": false,
+   "record": "2027-01-08",
+   "url": "https://vsdc.vn/ad/204372",
+   "cash": 30.58,
+   "pay": "2027-02-12"
+  },
+  {
+   "code": "QNS",
+   "ex": "2027-01-08",
+   "estimated": true,
+   "record": "2027-01-11",
+   "url": "https://vsdc.vn/ad/204430",
+   "cash": 1000.0,
+   "pay": "2027-01-19"
+  },
+  {
+   "code": "ACL",
+   "ex": "2027-01-11",
+   "estimated": false,
+   "record": "2027-01-12",
+   "url": "https://vsdc.vn/ad/204263",
+   "cash": 500.0,
+   "pay": "2027-01-26"
+  },
+  {
+   "code": "KHD",
+   "ex": "2027-01-11",
+   "estimated": false,
+   "record": "2027-01-12",
+   "url": "https://fingami.io.vn/co-phieu/KHD/co-tuc",
+   "cash": 1500.0,
+   "pay": "2027-01-27"
+  },
+  {
+   "code": "TNG",
+   "ex": "2027-01-14",
+   "estimated": true,
+   "record": "2027-01-15",
+   "url": "https://fingami.io.vn/co-phieu/TNG/co-tuc",
+   "cash": 500.0,
+   "pay": "2027-01-29"
+  },
+  {
+   "code": "NBT",
+   "ex": "2027-01-18",
+   "estimated": true,
+   "record": "2027-01-19",
+   "url": "https://vsdc.vn/ad/204425",
+   "cash": 500.0,
+   "pay": "2027-02-01"
+  },
+  {
+   "code": "PSD",
+   "ex": "2027-01-25",
+   "estimated": true,
+   "record": "2027-01-26",
+   "url": "https://vsdc.vn/ad/204259",
+   "cash": 1000.0,
+   "pay": "2027-03-26"
+  },
+  {
+   "code": "SAB",
+   "ex": "2026-12-28",
+   "estimated": false,
+   "record": "2026-12-29",
+   "url": "https://vsdc.vn/ad/202075",
+   "cash": 3000.0,
+   "pay": "2027-02-02"
+  },
+  {
+   "code": "HCM",
+   "ex": "2026-12-28",
+   "estimated": false,
+   "record": "2026-12-29",
+   "url": "https://vsdc.vn/ad/203854",
+   "cash": 400.0,
+   "pay": "2027-01-20"
+  },
+  {
+   "code": "GTS",
+   "ex": "2026-12-28",
+   "estimated": false,
+   "record": "2026-12-29",
+   "url": "https://fingami.io.vn/co-phieu/GTS/co-tuc",
+   "cash": 500.0,
+   "pay": "2027-01-29"
+  }
+ ],
+ "weekly": {
+  "A32": {
+   "state": "Tăng",
+   "week": "2026-12-25"
+  },
+  "ACB": {
+   "state": "Giảm",
+   "week": "2026-12-25"
+  },
+  "ACL": {
+   "state": "Đi ngang",
+   "week": "2026-12-25"
+  },
+  "ADP": {
+   "state": "Tăng",
+   "week": "2026-12-25"
+  },
+  "APF": {
+   "state": "Đi ngang",
+   "week": "2026-12-25"
+  },
+  "BCM": {
+   "state": "Giảm",
+   "week": "2026-12-25"
+  },
+  "BMI": {
+   "state": "Đi ngang",
+   "week": "2026-12-25"
+  },
+  "BMP": {
+   "state": "Giảm",
+   "week": "2026-12-25"
+  },
+  "CCI": {
+   "state": "Tăng",
+   "week": "2026-12-25"
+  },
+  "CDG": {
+   "state": "Đi ngang",
+   "week": "2026-12-25"
+  },
+  "CHP": {
+   "state": "Đi ngang",
+   "week": "2026-12-25"
+  },
+  "CLX": {
+   "state": "Đi ngang",
+   "week": "2026-12-25"
+  },
+  "CMD": {
+   "state": "Tăng",
+   "week": "2026-12-25"
+  },
+  "CMG": {
+   "state": "Đi ngang",
+   "week": "2026-12-25"
+  },
+  "DHC": {
+   "state": "Đi ngang",
+   "week": "2026-12-25"
+  },
+  "DHG": {
+   "state": "Giảm",
+   "week": "2026-12-25"
+  },
+  "DHP": {
+   "state": "Tăng",
+   "week": "2026-12-25"
+  },
+  "DLT": {
+   "state": "Đi ngang",
+   "week": "2026-12-25"
+  },
+  "DM7": {
+   "state": "Đi ngang",
+   "week": "2026-12-25"
+  },
+  "DPH": {
+   "state": "Đi ngang",
+   "week": "2026-12-25"
+  },
+  "DVN": {
+   "state": "Tăng",
+   "week": "2026-12-25"
+  },
+  "EME": {
+   "state": "Giảm",
+   "week": "2026-12-25"
+  },
+  "FIC": {
+   "state": "Tăng",
+   "week": "2026-12-25"
+  },
+  "FPT": {
+   "state": "Giảm",
+   "week": "2026-12-25"
+  },
+  "GEE": {
+   "state": "Đi ngang",
+   "week": "2026-12-25"
+  },
+  "GTS": {
+   "state": "Tăng",
+   "week": "2026-12-25"
+  },
+  "HAM": {
+   "state": "Giảm",
+   "week": "2026-12-25"
+  },
+  "HC3": {
+   "state": "Đi ngang",
+   "week": "2026-12-25"
+  },
+  "HCM": {
+   "state": "Giảm",
+   "week": "2026-12-25"
+  },
+  "HNA": {
+   "state": "Đi ngang",
+   "week": "2026-12-25"
+  },
+  "HPP": {
+   "state": "Đi ngang",
+   "week": "2026-12-25"
+  },
+  "HTC": {
+   "state": "Tăng",
+   "week": "2026-12-25"
+  },
+  "ICN": {
+   "state": "Giảm",
+   "week": "2026-12-25"
+  },
+  "IDC": {
+   "state": "Đi ngang",
+   "week": "2026-12-25"
+  },
+  "IDV": {
+   "state": "Giảm",
+   "week": "2026-12-25"
+  },
+  "IRC": {
+   "state": "Tăng",
+   "week": "2026-12-25"
+  },
+  "KHD": {
+   "state": "Đi ngang",
+   "week": "2026-12-25"
+  },
+  "KSV": {
+   "state": "Giảm",
+   "week": "2026-12-25"
+  },
+  "MVB": {
+   "state": "Tăng",
+   "week": "2026-12-25"
+  },
+  "NBT": {
+   "state": "Tăng",
+   "week": "2026-12-25"
+  },
+  "NTH": {
+   "state": "Đi ngang",
+   "week": "2026-12-25"
+  },
+  "NTP": {
+   "state": "Đi ngang",
+   "week": "2026-12-25"
+  },
+  "PAT": {
+   "state": "Đi ngang",
+   "week": "2026-12-25"
+  },
+  "PPH": {
+   "state": "Đi ngang",
+   "week": "2026-12-25"
+  },
+  "PSD": {
+   "state": "Giảm",
+   "week": "2026-12-25"
+  },
+  "PTM": {
+   "state": "Đi ngang",
+   "week": "2026-12-25"
+  },
+  "QHD": {
+   "state": "Tăng",
+   "week": "2026-12-25"
+  },
+  "QNS": {
+   "state": "Đi ngang",
+   "week": "2026-12-25"
+  },
+  "RTB": {
+   "state": "Đi ngang",
+   "week": "2026-12-25"
+  },
+  "SAB": {
+   "state": "Tăng",
+   "week": "2026-12-25"
+  },
+  "SBH": {
+   "state": "Đi ngang",
+   "week": "2026-12-25"
+  },
+  "SBM": {
+   "state": "Đi ngang",
+   "week": "2026-12-25"
+  },
+  "SEB": {
+   "state": "Đi ngang",
+   "week": "2026-12-25"
+  },
+  "SHB": {
+   "state": "Đi ngang",
+   "week": "2026-12-25"
+  },
+  "SIV": {
+   "state": "Tăng",
+   "week": "2026-12-25"
+  },
+  "TDB": {
+   "state": "Đi ngang",
+   "week": "2026-12-25"
+  },
+  "THG": {
+   "state": "Giảm",
+   "week": "2026-12-25"
+  },
+  "TMB": {
+   "state": "Tăng",
+   "week": "2026-12-25"
+  },
+  "TNG": {
+   "state": "Giảm",
+   "week": "2026-12-25"
+  },
+  "TTD": {
+   "state": "Giảm",
+   "week": "2026-12-25"
+  },
+  "TVD": {
+   "state": "Tăng",
+   "week": "2026-12-25"
+  },
+  "TVN": {
+   "state": "Giảm",
+   "week": "2026-12-25"
+  },
+  "VGT": {
+   "state": "Giảm",
+   "week": "2026-12-25"
+  },
+  "VRG": {
+   "state": "Đi ngang",
+   "week": "2026-12-25"
+  },
+  "VSC": {
+   "state": "Giảm",
+   "week": "2026-12-25"
+  },
+  "VTZ": {
+   "state": "Tăng",
+   "week": "2026-12-25"
+  }
+ },
+ "plans": [],
+ "seen": [
+  "https://cafef.vn/du-lieu/G36-3052675/g36-nghi-quyet-dai-hoi-dong-co-dong-bat-thuong-nam-2026.chn",
+  "https://cafef.vn/du-lieu/PEQ-3052651/peq-tai-lieu-hop-dai-hoi-dong-co-dong.chn"
+ ]
+}

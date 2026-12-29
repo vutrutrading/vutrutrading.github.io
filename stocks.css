@@ -1,0 +1,43 @@
+#stocks{font-variant-numeric:tabular-nums;line-height:1.35}
+#forex article:has(#stocks:not([hidden])){width:min(85vw,1380px);overflow:auto;max-height:79dvh}
+#stocks .fx-top{justify-content:space-between}
+#stocks h2 em{display:inline}
+#stocks button,#stocks input,#stocks select{font:inherit;font-size:13px;min-height:34px;padding:6px 12px;border-radius:20px;border:1px solid #ffdda655;background:#060e2080;color:#ffdda6}
+#stocks input{width:125px;text-transform:uppercase;color:white}
+#stocks input::placeholder{text-transform:none;color:#bdc6d9}
+#stocks select{cursor:pointer;color:#e6ebfa}#stocks option{background:#0b1325}
+#stocks button:hover:enabled,#stocks a:hover{color:white;background:#ffdda61a}
+.st-tools,.st-bottom{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:2.3vh 0 1vh}
+.st-bottom{justify-content:space-between;color:#bcc6da;font-size:14px;margin:1.8vh 0 0}
+#stocks table{width:100%;border-collapse:collapse;text-align:left;font-size:clamp(13px,1.06vw,17px);background:linear-gradient(90deg,#050e2044,transparent)}
+#stocks th,#stocks td{padding:1.15vh .55vw;border-bottom:1px solid #ffffff22}
+#stocks th{font-size:13px;font-weight:500;color:#b9c5da;border-bottom-color:#ffffff42}
+#stocks td{height:7.65vh}
+#stocks td:first-child{font-family:Space,'Segoe UI',sans-serif;font-weight:600;color:#ffdda6;white-space:nowrap}
+#stocks td small{display:block;color:#bcc6da;font-size:.82em;margin-top:3px}
+#stocks tr:hover td{background:#ffffff08}
+#stocks .up{color:#78e3c2}#stocks .down{color:#ff9698}#stocks .gold,#stocks a{color:#ffdda6}
+#st-count{padding:0 8px}#legend{color:#e6ebfa;background:#081127fa;border:1px solid #ffdda64a;border-radius:15px;width:min(520px,90vw);padding:24px;line-height:1.55}
+#legend h3{margin:4px 0;color:#ffdda6}#legend button{float:right}#legend::backdrop{background:#01051988}
+@media(max-width:920px){
+#forex article:has(#stocks:not([hidden])){width:100%;max-height:78dvh}
+#stocks th{font-size:11px}.st-tools{gap:6px}#stocks input,#stocks select,#stocks button{font-size:12px;padding:5px 8px}
+}
+@media(max-width:740px){
+header nav{gap:clamp(5px,2.1vw,13px)!important;justify-content:center;flex-wrap:wrap;row-gap:12px!important}
+header nav a{font-size:clamp(10px,2.76vw,13px)!important;white-space:nowrap}
+#stocks .fx-top h2{font-size:clamp(28px,8vw,42px)}
+#stocks .st-tools{display:grid;grid-template-columns:1fr 1fr auto;margin:12px 0}
+#stocks .st-tools>*{min-width:0;width:100%}#stocks #st-reset{grid-column:3;grid-row:1/3;height:100%}
+#stocks thead{display:none}#stocks table,#stocks tbody{display:block}
+#stocks tr{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px 4px;border-top:1px solid #ffffff38;padding:10px 0}
+#stocks td{padding:0;height:auto;border:none;font-size:12px}
+#stocks td:before{content:attr(data-label);display:block;color:#b4c2db;font-size:10px;margin-bottom:3px}
+#stocks td:first-child{font-size:15px}
+#stocks td:is(:first-child,:nth-child(6),:last-child):before{display:none}
+#stocks td:nth-child(6){grid-area:1/2}#stocks td:last-child{grid-area:1/3;text-align:right}
+#stocks td:nth-child(5){grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#stocks td:nth-child(5):before{display:none}
+#stocks td small{font-size:11px;margin:0}
+#stocks .st-bottom{font-size:12px;justify-content:center;gap:6px;margin:5px 0}
+}

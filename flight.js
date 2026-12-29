@@ -362,16 +362,26 @@ function tick(now){
  last=now;
  if(!reduce)requestAnimationFrame(tick)
 }
-function go(n,direct=false){
+function go(n,direct=false,stocks=false){
+ if(n<0||n>=pages.length)return;
+ const switchView=!$('#stocks').hidden!==stocks;
+ $('#stocks').hidden=!stocks;
+ $('#forexContent').hidden=stocks;
+ if(switchView){
+  $('#forex article').scrollTop=0;
+  history.replaceState(null,'',stocks?'#chung-khoan':'#'+pages[n].id);
+  if(n===target)document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash===location.hash));
+  window.dispatchEvent(new Event('resize'));
+ }
  if(n<0||n>=pages.length||n===target)return;
  const origin=Math.round(pos);
- if(n===4||target===4)history.replaceState(null,'',n===4?'#journal':'#'+pages[n].id);
+ if(!stocks&&(n===4||target===4))history.replaceState(null,'',n===4?'#journal':'#'+pages[n].id);
  shortcut=Math.abs(n-origin)>1?{base:Math.min(n,origin),end:Math.max(n,origin)}:null;
  from=pos;target=n;start=performance.now();
  duration=reduce?0:direct||shortcut?1650:Math.max(480,Math.abs(n-pos)*2850);
  if(!duration)pos=target;
  if(direct)lock=performance.now()+150;
- document.querySelectorAll('nav a,aside a').forEach(a=>a.classList.toggle('on',a.hash==='#'+pages[target].id));
+ document.querySelectorAll('nav a,aside a').forEach(a=>a.classList.toggle('on',a.hash===(stocks&&a.closest('nav')?'#chung-khoan':'#'+pages[target].id)));
  paint()
 }
 function step(dir){
@@ -382,7 +392,7 @@ function step(dir){
 function canScroll(el,dir){
  const a=el.closest('article');return a&&(dir>0?a.scrollTop+a.clientHeight<a.scrollHeight-1:a.scrollTop>1)
 }
-document.querySelectorAll('a[href^="#"]').forEach(a=>a.onclick=e=>{e.preventDefault();go(pages.indexOf($(a.hash)),!a.matches('.next'))});
+document.querySelectorAll('a[href^="#"]').forEach(a=>a.onclick=e=>{e.preventDefault();a.hash==='#chung-khoan'?go(1,true,true):go(pages.indexOf($(a.hash)),!a.matches('.next'))});
 let lastDir=0;
 document.addEventListener('wheel',e=>{
  if(e.ctrlKey||!e.deltaY||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
@@ -412,6 +422,7 @@ document.onkeydown=e=>{
 };
 window.addEventListener('resize',()=>{resize();paint()});
 resize();document.querySelectorAll('a[href="#home"]').forEach(a=>a.classList.add('on'));tick(performance.now());
+if(location.hash==='#chung-khoan')go(1,true,true);
 if(location.hash==='#quy')go(3,true);
 if(location.hash==='#journal')go(4,true);
 })();
