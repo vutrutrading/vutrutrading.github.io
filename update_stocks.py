@@ -80,10 +80,10 @@ def attach_vsd(pair):
         for a in doc.xpath('//tr//a[@href]'):
             title=' '.join(a.text_content().split())
             if not re.search('cổ tức|cổ phiếu thưởng|tăng vốn cổ phần từ nguồn',title,re.I):continue
-            if not re.fullmatch(r'/(?:vi/)?ad1?/\d+',a.get('href')):continue
+            if not re.fullmatch(r'/(?:vi/)?ad1?/\d+',a.get('href')) or re.search('hủy|huỷ|tạm dừng',title,re.I):continue
             for event in events:
                 if title.split(':')[0].strip()==event['code'] and d in a.xpath('ancestor::tr')[0].text_content():
-                    event['url']=urljoin('https://vsdc.vn',a.get('href'))
+                    event['url']='https://vsdc.vn/vi/ad/'+a.get('href').split('/')[-1]
     except Exception as exc:print('VSDC',day,exc)
 
 def clean(s):
@@ -140,30 +140,33 @@ def disclosures(old):
 def main():
     old=json.loads(file.read_text(encoding='utf8')) if file.exists() else {}
     current=rights(page(calendar))
-    previous={r['code']+r['record']:r for r in old.get('events',[]) if r.get('record') and r['record']>=str(today-dt.timedelta(days=365)) and r['record']<str(today)}
+    previous={r['code']+r['record']:r for r in old.get('events',[]) if r.get('record')}
     for k,event in current.items():
         existing=previous.get(k,{})
         if 'vsdc.vn/' in existing.get('url',''):event['url']=existing['url']
         if existing.get('meeting'):
             event.update(meeting=existing['meeting'],proof=existing.get('proof'))
-    previous.update(current)
-    events=list(previous.values())
+    events=[]
     try: plans,seen=disclosures(old)
     except Exception as exc:
         print('News unavailable',exc)
         plans,seen=old.get('plans',[]),old.get('seen',[])
-    plans=[p for p in plans if p['seen']>=str(today-dt.timedelta(days=365)) and p.get('until','9999')>=str(today)[:7]]
+    plans=[p for p in plans if p.get('plan')=='Đã duyệt' and p.get('meeting') and p['seen']>=str(today-dt.timedelta(days=365)) and p.get('until','9999')>=str(today)[:7]]
     def identity(p):
         return p['code'],p.get('shares'),p.get('cashPct'),p['period']
     unique={}
     for p in plans:
         if identity(p) not in unique or p.get('meeting'):unique[identity(p)]=p
-    plans=list(unique.values())
-    for p in plans:
-        match=[r for r in events if r['code']==p['code'] and r['record']>=p['seen'] and
+    plans=[]
+    for p in unique.values():
+        match=[r for r in current.values() if r['code']==p['code'] and r['record']>=p['seen'] and
                (('shares' in p and p['shares']==r.get('shares')) or ('cashPct' in p and p['cashPct']*100==r.get('cash')))]
         if len(match)==1 and p.get('meeting'):match[0].update(meeting=p['meeting'],proof=p['url'])
-        if not match: events.append(p.copy())
+        if not match:
+            plans.append(p)
+            events.append(p.copy())
+    current={k:r for k,r in current.items() if r['ex']>str(today)}
+    events.extend(current.values())
     approvals={
         'BCM2026-12-31':('2026-06-25','https://becamex.com.vn/wp-content/uploads/2026/12/20261218-BCM-CHOT-DANH-SACH-CO-DONG-DE-TRA-CO-TUC-BANG-CO-PHIEU-DK.pdf#page=3'),
         'RTB2027-01-06':('2026-11-25','https://owa.hnx.vn/ftp/cims/2026/11_W4/000000017059791_VI_BienbanNghiQuyetDHDCDngay25112026.pdf#page=10'),
@@ -176,12 +179,15 @@ def main():
     previous_w=old.get('weekly',{})
     with ThreadPoolExecutor(4) as pool:
         list(pool.map(attach_vsd,groups.items()))
-        codes=sorted(set(r['code'] for r in events if r.get('record','9999')>=str(today-dt.timedelta(days=35)) or r['code'] in ('FPT','ACB','BMP')))
+        # Do not promote aggregator-only rows to approved distributions.
+        events=[r for r in events if r.get('meeting') or r['url'].startswith('https://vsdc.vn/')]
+        if current and not events:raise RuntimeError('Unable to confirm calendar with VSDC')
+        codes=sorted(set(r['code'] for r in events))
         weekly={}
         for code,data in pool.map(trend,codes):
             item=data or previous_w.get(code)
             if item and item['week']>=str(today-dt.timedelta(days=12)):weekly[code]=item
-    result=dict(updated=now.isoformat(timespec='minutes'),events=events,weekly=weekly,plans=plans,seen=seen)
+    result=dict(schema=2,updated=now.isoformat(timespec='minutes'),events=events,weekly=weekly,plans=plans,seen=seen)
     file.write_text(json.dumps(result,ensure_ascii=False,indent=1)+'\n',encoding='utf8')
     print('Events:',len(events),'W1:',len(weekly),'VSDC:',sum('vsdc.vn' in r['url'] for r in events))
 if __name__=='__main__':main()

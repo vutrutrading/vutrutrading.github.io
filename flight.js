@@ -100,9 +100,9 @@ if(gl){
   img.addEventListener('load',()=>{surface.needsUpdate=true;if(reduce)paint()});
   return surface
  });
- function world(blue,fund=false,jove=false){
+ function world(blue,fund=false,jove=false,ice=false){
  const group=new THREE.Group();scene.add(group);
- const uniforms={jove:{value:jove?1:0},offsetNDC:{value:new THREE.Vector2()},surface:{value:surfaces[fund?1:0]},cloudMap:{value:surfaces[2]},tex:{value:map},t:{value:0},blue:{value:blue?1:0},fund:{value:fund?1:0}};
+ const uniforms={ice:{value:ice?1:0},jove:{value:jove?1:0},offsetNDC:{value:new THREE.Vector2()},surface:{value:surfaces[fund?1:0]},cloudMap:{value:surfaces[2]},tex:{value:map},t:{value:0},blue:{value:blue?1:0},fund:{value:fund?1:0}};
  // Project on-axis first, then shift the whole system without stretching the globe.
  const vs=`varying vec3 v;uniform vec2 offsetNDC;
  void main(){
@@ -111,13 +111,23 @@ if(gl){
   gl_Position.xy+=offsetNDC*gl_Position.w;
  }`;
  const sphere=new THREE.Mesh(new THREE.SphereGeometry(1,112,80),new THREE.ShaderMaterial({uniforms,vertexShader:vs,fragmentShader:`
- varying vec3 v;uniform sampler2D tex,surface,cloudMap;uniform float t,blue,fund,jove;
+ varying vec3 v;uniform sampler2D tex,surface,cloudMap;uniform float t,blue,fund,jove,ice;
  float n(vec2 p){return texture2D(tex,p/256.).r-.5;}
  float fb(vec2 p){return n(p)*.56+n(p*2.13)*.25+n(p*4.3)*.12+n(p*8.7)*.07;}
  void main(){
  vec3 N=normalize(v);
  vec3 col;
- if(jove>.5){
+ if(ice>.5){
+  float a=atan(N.x,N.z)-t*.095;
+  vec2 p=vec2(sin(a),cos(a))*length(N.xz);
+  vec2 q=p*vec2(4.,3.)+N.y*vec2(1.6,24.);
+  float f=fb(q)+.32*fb(4.*q);
+  float h=N.y+.055*f+.016*sin(7.*a+12.*N.y)*length(p);
+  float bands=.44+.27*sin(8.*h)+.06*sin(52.*h)+.044*sin(123.*h)+.32*f;
+  col=mix(vec3(.018,.17,.31),vec3(.33,1.1,.88),bands);
+  col+=vec3(.40,.55,.48)*smoothstep(.64,.97,h);
+  col+=vec3(.28,.45,.51)*smoothstep(.21,.38,fb(q*3.))*smoothstep(.0,.5,abs(h));
+ }else if(jove>.5){
   float a=atan(N.x,N.z)-.115*t+.48;
   float lat=N.y;
   vec2 p=vec2(sin(a),cos(a))*sqrt(max(0.,1.-lat*lat));
@@ -169,7 +179,8 @@ if(gl){
   col=mix(col,swirl,storm*.91);
  }
  vec3 L=normalize(vec3(mix(-.82,.86,blue),.73,.16));
- if(jove>.5)L=normalize(vec3(.92,.4,.5));
+ if(ice>.5)L=normalize(vec3(.7,.7,.27));
+ else if(jove>.5)L=normalize(vec3(.92,.4,.5));
  else if(blue>.5)L=normalize(vec3(mix(.63,-.83,fund),.61,.47));
  float light=max(dot(N,L),0.);
  float rim=pow(1.-max(0.,N.z),3.);
@@ -178,7 +189,8 @@ if(gl){
  if(blue<.5){float shadow=smoothstep(.005,.025,abs(N.y+.42*N.z-.09));c*=.6+.4*shadow;}
  if(blue>.5){
   vec3 edge=mix(vec3(.22,.67,1.),vec3(1.,.43,.2),fund);
-  if(jove>.5)edge=vec3(1.,.77,.54);
+  if(ice>.5)edge=vec3(.28,1.,.87);
+  else if(jove>.5)edge=vec3(1.,.77,.54);
   float day=smoothstep(-.32,.65,dot(N,L));
   c=col*(.065+day*.51+.43*light)+vec3(.008,.012,.036)+edge*rim*(.13+light*.75);
  }
@@ -202,9 +214,10 @@ if(gl){
  ring.rotation.x=-1.28;group.add(ring)
  }
  const halo=new THREE.Mesh(new THREE.PlaneGeometry(5,5),new THREE.ShaderMaterial({uniforms,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,vertexShader:vs,fragmentShader:`
- varying vec3 v;uniform float blue,fund,jove;void main(){float r=length(v.xy);float d=max(0.,r-1.);
+ varying vec3 v;uniform float blue,fund,jove,ice;void main(){float r=length(v.xy);float d=max(0.,r-1.);
  vec3 a=mix(vec3(1.,.54,.18),vec3(.2,.66,1.),blue);
- if(jove>.5)a=vec3(1.,.69,.42);
+ if(ice>.5)a=vec3(.06,.83,.72);
+ else if(jove>.5)a=vec3(1.,.69,.42);
  else if(fund>.5)a=vec3(1.,.34,.12);
  float s=clamp(.42+dot(v.xy,vec2(blue-fund-.5,.38)),.1,1.);
  gl_FragColor=vec4(a,s*(.36*exp(-d*30.)+.13*exp(-d*3.8)));}`}));
@@ -226,8 +239,8 @@ if(gl){
  }
  return {group,uniforms,moon,moons}
  }
- const planets=[world(false),world(true),world(true,true),world(true,false,true)];
- const firstView=[0,null,null,null];
+ const planets=[world(false),world(true),world(true,true),world(true,false,true),world(true,false,false,true)];
+ const firstView=[0,null,null,null,null];
  // Both ends of every streak share the same seed. Project them on the GPU.
  const geo=new THREE.BufferGeometry(),seeds=new Float32Array(dust.length*8);
  dust.forEach((row,i)=>{seeds.set(row,i*8);seeds.set(row,i*8+4)});
@@ -254,7 +267,7 @@ if(gl){
  const H=2*Math.tan(camera.fov*Math.PI/360);
  camera.position.z=-travel*1.08;
  planets.forEach(({group,uniforms,moon,moons},i)=>{
- const [x,y,r]=i===3?(path.fourth||[0,0,0]):i===2?(path.third||[0,0,0]):i?second:first;
+ const [x,y,r]=i===4?(path.ice||[0,0,0]):i===3?(path.fourth||[0,0,0]):i===2?(path.third||[0,0,0]):i?second:first;
  group.visible=r>.0001&&x<1.65&&x>-.65;
  if(!group.visible)return;
  if(firstView[i]===null)firstView[i]=clock;
@@ -263,7 +276,7 @@ if(gl){
  const depth=Math.hypot(1,1/(r*H));
  uniforms.offsetNDC.value.set(2*x-1,1-2*y);
  group.position.set(0,0,camera.position.z-depth);
- group.quaternion.identity();group.rotateZ(i?.14:.28);
+ group.quaternion.identity();group.rotateZ(i===4?-.53:i?.14:.28);
  if(i===3){
   group.quaternion.identity();group.rotateZ(-.24);
   moons.forEach((body,k)=>{
@@ -285,11 +298,11 @@ if(gl){
  ctx.fillStyle='#ccddee';ctx.globalAlpha=smooth(p*3);
  for(const [x,y,z,q] of dust){let d=(z+2.65-path.travel*1.08)%2.65+.06;ctx.fillRect((path.cx+x/d)*w,(path.cy+y/d)*h,q*2,q*2)}
  ctx.globalAlpha=1;
- [path.first,path.second,path.third||[0,0,0],path.fourth||[0,0,0]].forEach(([x,y,r],i)=>{
+ [path.first,path.second,path.third||[0,0,0],path.fourth||[0,0,0],path.ice||[0,0,0]].forEach(([x,y,r],i)=>{
  if(!r)return;
  ctx.save();ctx.translate(x*w,y*h);ctx.rotate(-.32);ctx.scale(r*h,r*h);
  const g=ctx.createRadialGradient(i?.7:-.7,-.65,0,0,0,1.22);
- [i?'#ddffff':'#fff7df',i===2?'#cf552d':i?'#229fdb':'#d89953','#0a0d24','#010212'].forEach((c,j)=>g.addColorStop(j/3,c));
+ [i?'#ddffff':'#fff7df',i===4?'#16c6b8':i===2?'#cf552d':i?'#229fdb':'#d89953','#0a0d24','#010212'].forEach((c,j)=>g.addColorStop(j/3,c));
  const [mx,my,mz]=orbit(i);
  const satellite=()=>{ctx.fillStyle=i?'#9dbbd7':'#e1bd91';ctx.beginPath();ctx.arc(mx,-my,.134,0,Math.PI*2);ctx.fill()};
  if(mz<0)satellite();
@@ -305,7 +318,7 @@ if(gl){
   if(Math.cos(a)>0){ctx.beginPath();ctx.fillStyle='#c66343';ctx.ellipse(Math.sin(a)*.93,.31,.22*Math.cos(a),.108,0,0,Math.PI*2);ctx.fill()}
   ctx.globalAlpha=.63;ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore();
   ctx.beginPath();ctx.ellipse(0,0,1.63,.57,0,Math.PI,Math.PI*2);ctx.stroke()
- }else if(i && maps[i-1].naturalWidth){
+ }else if(i && maps[i-1]?.naturalWidth){
   ctx.save();ctx.clip();
   const off=(((i===2?.328:.78)-clock*(i===2?.012:.01))%1+1)%1;
   for(let j=-1;j<=1;j++)ctx.drawImage(maps[i-1],(j-off)*4,-1,4,2);
@@ -322,11 +335,37 @@ if(gl){
 function blueRoute(u){
  return {...bluePass(u,[.32,.71]),first:[0,0,0],speed:Math.sin(Math.PI*u)**2,travel:2*smooth(u)};
 }
-const atmospheres=document.querySelectorAll(".atmosphere i");
+const layers=document.querySelectorAll(".atmosphere i");
+const atmospheres=[layers[0],layers[4],layers[1],layers[2],layers[3]];
+// The stocks scene sits between Forex and the intermarket view.
+function scenePath(p,skip){
+ const lo=skip?skip.base:Math.floor(p),hi=skip?skip.end:Math.min(5,lo+1);
+ const u=clamp(p-lo),e=smooth(u);
+ const original=i=>i>2?i-1:i;
+ if(lo===2||hi===2){
+  const other=lo===2?hi:lo;
+  const t=lo===2?1-u:u,fly=smooth(t);
+  const path=route(original(other));
+  for(const k of ['first','second','third','fourth']){
+   const point=path[k];
+   if(!point)continue;
+   point[0]+=(point[0]>.5?1:-1)*fly*.86;
+   point[2]*=(1+2*t)*(1-smooth(t/.7));
+  }
+  const end=small()?[.81,.155,Math.min(.064,.12*innerWidth/innerHeight)]:[.116,.65,Math.min(.139,.085*innerWidth/innerHeight)];
+  const bank=smooth((t-.22)/.78);
+  path.ice=[.52+(end[0]-.52)*bank,.46+(end[1]-.46)*bank-.24*Math.sin(Math.PI*bank),end[2]*smooth(t/.25)*(1+1.25*Math.sin(Math.PI*bank)**2)/(1+17*(1-t)**3)];
+  return {...path,cx:.5-.22*fly,cy:.5+.11*fly,travel:lo+(hi-lo)*e,speed:Math.sin(Math.PI*u)**2}
+ }
+ const a=original(lo),b=original(hi);
+ const path=!skip||b-a<=1?route(a+(b-a)*u):b===4?journalRoute(u,a):b===3?fundRoute(u,a):blueRoute(u);
+ path.travel=lo+(hi-lo)*e;
+ return path;
+}
 function paint(){
  const flyingDirect=shortcut&&duration>0;
  const travelPos=flyingDirect?(pos-shortcut.base)/(shortcut.end-shortcut.base)+shortcut.base:pos;
- const path=!flyingDirect?route(pos):shortcut.end===4?journalRoute(travelPos-shortcut.base,shortcut.base):shortcut.end===3?fundRoute(travelPos-shortcut.base,shortcut.base):blueRoute(travelPos);
+ const path=scenePath(travelPos,flyingDirect?shortcut:null);
  const zoom=smooth(travelPos/.87);
  sky.style.transformOrigin=flyingDirect?'32% 71%':'72% 51%';
  sky.style.transform='scale('+ (1+zoom*2.8) +')';
@@ -357,31 +396,21 @@ function tick(now){
  if(v>=1){pos=target;duration=0;shortcut=false}
  }
  if(duration||last===0||from!==target){paint();if(!duration)from=target}
- else if(pos>0&&now-lastIdle>=32){draw(pos,route(pos));lastIdle=now}
+ else if(pos>0&&now-lastIdle>=32){draw(pos,scenePath(pos));lastIdle=now}
  }
  last=now;
  if(!reduce)requestAnimationFrame(tick)
 }
-function go(n,direct=false,stocks=false){
- if(n<0||n>=pages.length)return;
- const switchView=!$('#stocks').hidden!==stocks;
- $('#stocks').hidden=!stocks;
- $('#forexContent').hidden=stocks;
- if(switchView){
-  $('#forex article').scrollTop=0;
-  history.replaceState(null,'',stocks?'#chung-khoan':'#'+pages[n].id);
-  if(n===target)document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash===location.hash));
-  window.dispatchEvent(new Event('resize'));
- }
+function go(n,direct=false){
  if(n<0||n>=pages.length||n===target)return;
  const origin=Math.round(pos);
- if(!stocks&&(n===4||target===4))history.replaceState(null,'',n===4?'#journal':'#'+pages[n].id);
+ history.replaceState(null,'','#'+pages[n].id);
  shortcut=Math.abs(n-origin)>1?{base:Math.min(n,origin),end:Math.max(n,origin)}:null;
  from=pos;target=n;start=performance.now();
  duration=reduce?0:direct||shortcut?1650:Math.max(480,Math.abs(n-pos)*2850);
  if(!duration)pos=target;
  if(direct)lock=performance.now()+150;
- document.querySelectorAll('nav a,aside a').forEach(a=>a.classList.toggle('on',a.hash===(stocks&&a.closest('nav')?'#chung-khoan':'#'+pages[target].id)));
+ document.querySelectorAll('nav a,aside a').forEach(a=>a.classList.toggle('on',a.hash===('#'+pages[target].id)));
  paint()
 }
 function step(dir){
@@ -392,7 +421,7 @@ function step(dir){
 function canScroll(el,dir){
  const a=el.closest('article');return a&&(dir>0?a.scrollTop+a.clientHeight<a.scrollHeight-1:a.scrollTop>1)
 }
-document.querySelectorAll('a[href^="#"]').forEach(a=>a.onclick=e=>{e.preventDefault();a.hash==='#chung-khoan'?go(1,true,true):go(pages.indexOf($(a.hash)),!a.matches('.next'))});
+document.querySelectorAll('a[href^="#"]').forEach(a=>a.onclick=e=>{e.preventDefault();go(pages.indexOf($(a.hash)),!a.matches('.next'))});
 let lastDir=0;
 document.addEventListener('wheel',e=>{
  if(e.ctrlKey||!e.deltaY||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
@@ -422,10 +451,5 @@ document.onkeydown=e=>{
 };
 window.addEventListener('resize',()=>{resize();paint()});
 resize();document.querySelectorAll('a[href="#home"]').forEach(a=>a.classList.add('on'));tick(performance.now());
-if(location.hash==='#chung-khoan')go(1,true,true);
-if(location.hash==='#quy')go(3,true);
-if(location.hash==='#journal')go(4,true);
+go(pages.findIndex(page=>'#'+page.id===location.hash),true);
 })();
-
-
-

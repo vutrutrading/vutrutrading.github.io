@@ -1,5 +1,5 @@
 #stocks{font-variant-numeric:tabular-nums;line-height:1.35}
-#forex article:has(#stocks:not([hidden])){width:min(85vw,1380px);overflow:auto;max-height:79dvh}
+#chung-khoan #stocks{width:min(85vw,1380px);overflow:auto;max-height:79dvh}
 #stocks .fx-top{justify-content:space-between}
 #stocks h2 em{display:inline}
 #stocks button,#stocks input,#stocks select{font:inherit;font-size:13px;min-height:34px;padding:6px 12px;border-radius:20px;border:1px solid #ffdda655;background:#060e2080;color:#ffdda6}
@@ -20,7 +20,7 @@
 #st-count{padding:0 8px}#legend{color:#e6ebfa;background:#081127fa;border:1px solid #ffdda64a;border-radius:15px;width:min(520px,90vw);padding:24px;line-height:1.55}
 #legend h3{margin:4px 0;color:#ffdda6}#legend button{float:right}#legend::backdrop{background:#01051988}
 @media(max-width:920px){
-#forex article:has(#stocks:not([hidden])){width:100%;max-height:78dvh}
+#chung-khoan #stocks{width:100%;max-height:78dvh}
 #stocks th{font-size:11px}.st-tools{gap:6px}#stocks input,#stocks select,#stocks button{font-size:12px;padding:5px 8px}
 }
 @media(max-width:740px){
@@ -40,4 +40,34 @@ header nav a{font-size:clamp(10px,2.76vw,13px)!important;white-space:nowrap}
 #stocks td:nth-child(5):before{display:none}
 #stocks td small{font-size:11px;margin:0}
 #stocks .st-bottom{font-size:12px;justify-content:center;gap:6px;margin:5px 0}
+}
+.atmosphere i:nth-child(5){background:radial-gradient(ellipse 35% 62% at 6% 66%,#00b29d3a,transparent),radial-gradient(ellipse at 55% 0%,#15466b38,transparent 53%),linear-gradient(125deg,#04182066,#010714ae),url(ocean.webp) center/cover;background-blend-mode:screen,screen,normal,luminosity;background-color:#04101b}
+#chung-khoan{place-items:center end;padding:0 6vw 0 22vw}
+#chung-khoan #stocks{width:100%;max-width:1440px;max-height:80dvh;overflow:auto}
+#stocks:before{display:none}
+#stocks h2{font:400 min(4.1vw,7vh)/1.15 "Saira Stencil One",sans-serif;text-transform:uppercase;letter-spacing:normal}
+#stocks em,#stocks a,#stocks td:first-child,#stocks button{color:#96efd9}
+#stocks input,#stocks button,#stocks select{border-color:#96efd950}
+#st-intro{color:#b6cfd6;font-size:14px;margin:7px 0 0}
+#stocks tr:hover td{background:#4bd9c80e}
+#stocks .st-tools{gap:7px}
+#stocks table{font-size:clamp(12px,1vw,16px)}
+#stocks th{font-size:clamp(11px,.87vw,14px)}
+#stocks td{height:7.2vh}
+@media(max-width:1150px){#chung-khoan{padding:0 5vw 0 21vw}#stocks .st-tools>*{padding:5px 8px;font-size:12px}}
+@media(max-width:920px){
+ #chung-khoan{padding:14dvh 7vw 0;align-items:start}
+ #chung-khoan #stocks{max-height:81dvh}
+ #stocks .fx-top{justify-content:flex-start;gap:12px}
+ #stocks h2{font-size:clamp(24px,5.9vw,41px)}
+ #stocks #st-intro{font-size:12px;max-width:76%}
+ #stocks .fx-top button{font-size:11px;padding:4px 7px}
+ #stocks .st-tools{margin-top:18px}
+}
+@media(max-width:740px){
+ #stocks .st-tools{grid-template-columns:1fr 1fr 1.1fr;gap:5px}
+ #stocks #st-reset{grid-area:auto}
+ #stocks .st-tools>*{font-size:11px;padding:5px 6px}
+ #stocks td{height:auto}
+ #stocks .fx-top h2{font-size:clamp(22px,6.7vw,36px)}
 }
