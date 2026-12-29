@@ -1,6 +1,5 @@
 #stocks{font-variant-numeric:tabular-nums;line-height:1.35}
-#chung-khoan #stocks{width:min(85vw,1380px);overflow:auto;max-height:79dvh}
-#stocks .fx-top{justify-content:space-between}
+#stocks .fx-top{justify-content:flex-start;align-items:center;gap:20px}
 #stocks h2 em{display:inline}
 #stocks button,#stocks input,#stocks select{font:inherit;font-size:13px;min-height:34px;padding:6px 12px;border-radius:20px;border:1px solid #ffdda655;background:#060e2080;color:#ffdda6}
 #stocks input{width:125px;text-transform:uppercase;color:white}
@@ -41,9 +40,28 @@ header nav a{font-size:clamp(10px,2.76vw,13px)!important;white-space:nowrap}
 #stocks td small{font-size:11px;margin:0}
 #stocks .st-bottom{font-size:12px;justify-content:center;gap:6px;margin:5px 0}
 }
-.atmosphere i:nth-child(5){background:radial-gradient(ellipse 35% 62% at 6% 66%,#00b29d3a,transparent),radial-gradient(ellipse at 55% 0%,#15466b38,transparent 53%),linear-gradient(125deg,#04182066,#010714ae),url(ocean.webp) center/cover;background-blend-mode:screen,screen,normal,luminosity;background-color:#04101b}
-#chung-khoan{place-items:center end;padding:0 6vw 0 22vw}
-#chung-khoan #stocks{width:100%;max-width:1440px;max-height:80dvh;overflow:auto}
+.atmosphere i:nth-child(5){background:radial-gradient(ellipse 28% 36% at 80% 21%,#00b29d42,transparent),radial-gradient(ellipse at 20% 70%,#15466b29,transparent 53%),linear-gradient(125deg,#04182066,#010714ae),url(ocean.webp) center/cover;background-blend-mode:screen,screen,normal,luminosity;background-color:#04101b}
+#chung-khoan{place-items:start center;padding:17dvh 8vw 0}
+.atmosphere i:nth-child(5){animation:none}
+.atmosphere i:nth-child(5)::before,.atmosphere i:nth-child(5)::after{
+ content:"";position:absolute;pointer-events:none;
+ left:calc(50% + min(30vw,530px));top:20.8%;
+ width:min(48vw,840px);height:13vh;border:1px solid #8ef1d84d;
+ border-radius:50%;transform:translate(-50%,-50%) rotate(-12deg);
+ mask-image:linear-gradient(90deg,transparent 2%,#000 45%,#000 78%,transparent 99%)
+}
+.atmosphere i:nth-child(5)::after{width:min(58vw,980px);height:17vh;opacity:.4}
+#stocks .fx-top button{border-color:transparent;color:#b1c9d0;background:none;padding:6px}
+#stocks .st-tools{margin:clamp(20px,4vh,58px) 0 1vh}
+#stocks td:first-child,#stocks th:first-child{padding-left:0}
+#stocks td:last-child,#stocks th:last-child{text-align:right;padding-right:0}
+#stocks #st-data{min-height:40vh}
+#stocks #st-data>p{padding-top:4vh;color:#bacdd2}
+#stocks .st-bottom{border-top:1px solid #b6ffe02b;padding-top:1.2vh;margin-top:0}
+#stocks tbody tr:last-child td{border-bottom:0}
+@media(min-width:921px) and (max-height:749px){#stocks #st-data{min-height:34vh}}
+
+#chung-khoan #stocks{width:100%;max-width:1520px;max-height:80dvh;overflow:auto}
 #stocks:before{display:none}
 #stocks h2{font:400 min(4.1vw,7vh)/1.15 "Saira Stencil One",sans-serif;text-transform:uppercase;letter-spacing:normal}
 #stocks em,#stocks a,#stocks td:first-child,#stocks button{color:#96efd9}
@@ -54,14 +72,16 @@ header nav a{font-size:clamp(10px,2.76vw,13px)!important;white-space:nowrap}
 #stocks table{font-size:clamp(12px,1vw,16px)}
 #stocks th{font-size:clamp(11px,.87vw,14px)}
 #stocks td{height:7.2vh}
-@media(max-width:1150px){#chung-khoan{padding:0 5vw 0 21vw}#stocks .st-tools>*{padding:5px 8px;font-size:12px}}
+@media(max-width:1150px){#chung-khoan{padding:16dvh 7vw 0}#stocks .st-tools>*{padding:5px 8px;font-size:12px}}
 @media(max-width:920px){
- #chung-khoan{padding:14dvh 7vw 0;align-items:start}
+ .atmosphere i:nth-child(5)::before,.atmosphere i:nth-child(5)::after{left:83%;top:15.8%;height:6vh}
+ #stocks #st-data{min-height:0}
+ #chung-khoan{padding:13dvh 7vw 0;align-items:start}
  #chung-khoan #stocks{max-height:81dvh}
  #stocks .fx-top{justify-content:flex-start;gap:12px}
  #stocks h2{font-size:clamp(24px,5.9vw,41px)}
  #stocks #st-intro{font-size:12px;max-width:76%}
- #stocks .fx-top button{font-size:11px;padding:4px 7px}
+ #stocks .fx-top button{font-size:11px;padding:4px 0}
  #stocks .st-tools{margin-top:18px}
 }
 @media(max-width:740px){
@@ -71,3 +91,6 @@ header nav a{font-size:clamp(10px,2.76vw,13px)!important;white-space:nowrap}
  #stocks td{height:auto}
  #stocks .fx-top h2{font-size:clamp(22px,6.7vw,36px)}
 }
+
+@media(min-width:921px) and (max-width:1320px){#stocks .st-tools{max-width:75%}}
+@media(max-width:740px){#stocks .fx-top{gap:7px}#stocks .st-bottom{padding-top:8px}#stocks #st-intro{line-height:1.45}}

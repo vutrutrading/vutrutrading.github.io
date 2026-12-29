@@ -285,10 +285,10 @@ if(gl){
    body.position.set(r*Math.cos(a),r*.344*Math.sin(a),r*.939*Math.sin(a))
   })
  }else if(i===4){
-  // Keep the satellite on a steep orbit inside the sky margin.
-  const a=.18*clock+.6,x=.37*Math.sin(a),y=1.52*Math.cos(a);
+  // Orbit along the header, clear of the controls and price rows.
+  const a=.18*clock+.6,x=1.74*Math.cos(a),y=.36*Math.sin(a)+.16*x;
   moon.scale.setScalar(.65);
-  moon.position.set(.863*x-.506*y,.506*x+.863*y,1.47*Math.sin(a));
+  moon.position.set(.863*x-.506*y,.506*x+.863*y,1.68*Math.sin(a));
  }else moon.position.set(...orbit(i));
  });
  flight.center.value.set(cx-.5,.5-cy);
@@ -308,7 +308,7 @@ if(gl){
  ctx.save();ctx.translate(x*w,y*h);ctx.rotate(-.32);ctx.scale(r*h,r*h);
  const g=ctx.createRadialGradient(i?.7:-.7,-.65,0,0,0,1.22);
  [i?'#ddffff':'#fff7df',i===4?'#16c6b8':i===2?'#cf552d':i?'#229fdb':'#d89953','#0a0d24','#010212'].forEach((c,j)=>g.addColorStop(j/3,c));
- const [mx,my,mz]=i===4?[.38*Math.sin(clock*.18),1.47*Math.cos(clock*.18),Math.sin(clock*.18)]:orbit(i);
+ const [mx,my,mz]=i===4?[1.68*Math.cos(clock*.18),.35*Math.sin(clock*.18),1.65*Math.sin(clock*.18)]:orbit(i);
  const satellite=()=>{ctx.fillStyle=i?'#9dbbd7':'#e1bd91';ctx.beginPath();ctx.arc(mx,-my,.134,0,Math.PI*2);ctx.fill()};
  if(mz<0)satellite();
  ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,1,0,Math.PI*2);ctx.fill();
@@ -357,7 +357,9 @@ function scenePath(p,skip){
    point[0]+=(point[0]>.5?1:-1)*fly*.86;
    point[2]*=(1+2*t)*(1-smooth(t/.7));
   }
-  const end=small()?[.81,.155,Math.min(.064,.12*innerWidth/innerHeight)]:[.116,.65,Math.min(.139,.085*innerWidth/innerHeight)];
+  const aspect=innerWidth/innerHeight;
+  const end=small()?[.83,.158,Math.min(.061,.093*aspect)]:
+    [.5+Math.min(.30,530/innerWidth),.208,Math.min(.105,.071*aspect)];
   const bank=smooth((t-.22)/.78);
   path.ice=[.52+(end[0]-.52)*bank,.46+(end[1]-.46)*bank-.24*Math.sin(Math.PI*bank),end[2]*smooth(t/.25)*(1+1.25*Math.sin(Math.PI*bank)**2)/(1+17*(1-t)**3)];
   return {...path,cx:.5-.22*fly,cy:.5+.11*fly,travel:lo+(hi-lo)*e,speed:Math.sin(Math.PI*u)**2}
