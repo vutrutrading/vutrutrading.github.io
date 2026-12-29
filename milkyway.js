@@ -3,6 +3,7 @@ const canvas=document.querySelector('.sky canvas'),main=document.querySelector('
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const gl=window.THREE&&canvas.getContext('webgl2',{alpha:false,depth:false,antialias:false});
 const motionSpeed=1.2;
+const galaxyRate=1.10;
 let time=0,last=0,draw,resize;
 const stars=[],N=1700;
 let seed=513;
@@ -236,7 +237,7 @@ function begin(){
  if(!still)requestAnimationFrame(frame)
 }
 function frame(now){
- if(!document.hidden&&!document.body.classList.contains('away')){if(!last||now-last>=(gl?0:32)){time+=last?motionSpeed*Math.min(.15,(now-last)/1000):0;last=now;draw()}}else last=0
+ if(!document.hidden&&!document.body.classList.contains('away')){if(!last||now-last>=(gl?0:32)){time+=last?galaxyRate*motionSpeed*Math.min(.15,(now-last)/1000):0;last=now;draw()}}else last=0
  requestAnimationFrame(frame)
 }
 })();

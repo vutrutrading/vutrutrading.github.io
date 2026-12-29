@@ -17,8 +17,11 @@ function draw(){
  if(hour>=15)earliest.setUTCDate(earliest.getUTCDate()+1);
  while([0,6].includes(earliest.getUTCDay())||earliest.toISOString().slice(5,10)==='01-01')earliest.setUTCDate(earliest.getUTCDate()+1);
  const threshold=earliest.toISOString().slice(0,10);
- const eligible=data.events.filter(r=>r.plan? r.plan==='Đã duyệt'&&r.meeting&&r.until>=now.slice(0,7):
-     r.ex>threshold&&(r.meeting||r.url.startsWith('https://vsdc.vn/')));
+ const eligible=data.events.filter(r=>{
+   if(!r.meeting||r.meeting>now)return false;
+   if(r.plan)return r.plan==='Đã duyệt'&&r.url&&r.until>=now.slice(0,7);
+   return r.proof&&r.ex>threshold;
+ });
  const yr=r=>(r.ex||r.until).slice(0,4);
  const options=[...new Set(eligible.map(yr))].sort();
  if(years!==options.join()){
@@ -47,14 +50,14 @@ function draw(){
    c.append(typeof main==='string'?node('span',main):main);if(sub)c.append(node('small',sub));return c;
   }
   cell(link(r.code+' ↗',r.url));
-  cell(r.proof?link(day(r.meeting),r.proof):day(r.meeting));
+  cell(link(day(r.meeting),r.proof||r.url));
   cell(r.cash?number(r.cash/100)+'%':r.cashPct?number(r.cashPct)+'%':'—',r.cash?number(r.cash)+' đ/CP':'');
   cell(r.shares?number(r.shares)+'%':r.ratio||'—');
   cell(r.period||day(r.ex)+(r.estimated?'*':'')+' · GDKHQ',r.pay?'Trả '+day(r.pay):r.trade?'Giao dịch '+day(r.trade):r.record?'ĐKCC '+day(r.record):'Dự kiến');
   cell(status,'',r.plan?'gold':'up');
   cell(w?({'Tăng':'↗ ','Giảm':'↘ ','Đi ngang':'→ '}[w.state]+w.state):'—','',w?.state==='Tăng'?'up':w?.state==='Giảm'?'down':'');
  });
- box.replaceChildren(rows.length?table:node('p',eligible.length?'Không có đợt sắp tới phù hợp với bộ lọc.':'Chưa có đợt hưởng quyền sắp tới được xác nhận.'));
+ box.replaceChildren(rows.length?table:node('p',eligible.length?'Không có đợt sắp tới phù hợp với bộ lọc.':'Chưa tìm thấy nghị quyết ĐHĐCĐ cho các đợt cổ tức sắp tới.'));
  el('st-prev').disabled=!page;el('st-next').disabled=page+1>=total;
  el('st-count').textContent=total?(page+1)+' / '+total:'0 / 0';
  const stale=Date.now()-Date.parse(data.updated)>36*3600000;
