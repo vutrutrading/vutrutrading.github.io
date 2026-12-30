@@ -1,6 +1,6 @@
 {
  "schema": 2,
- "updated": "2026-12-30T13:33+07:00",
+ "updated": "2026-12-31T00:02+07:00",
  "events": [
   {
    "code": "CDG",
@@ -122,6 +122,15 @@
    "pay": "2027-01-26"
   },
   {
+   "code": "KHD",
+   "ex": "2027-01-11",
+   "estimated": false,
+   "record": "2027-01-12",
+   "url": "https://vsdc.vn/vi/ad/204490",
+   "cash": 1500.0,
+   "pay": "2027-01-27"
+  },
+  {
    "code": "TNG",
    "ex": "2027-01-14",
    "estimated": true,
@@ -142,7 +151,7 @@
   {
    "code": "NBT",
    "ex": "2027-01-18",
-   "estimated": true,
+   "estimated": false,
    "record": "2027-01-19",
    "url": "https://vsdc.vn/vi/ad/204425",
    "cash": 500.0,
@@ -233,6 +242,8 @@
   "https://cafef.vn/du-lieu/G36-3052675/g36-nghi-quyet-dai-hoi-dong-co-dong-bat-thuong-nam-2026.chn",
   "https://cafef.vn/du-lieu/PEQ-3052651/peq-tai-lieu-hop-dai-hoi-dong-co-dong.chn",
   "https://cafef.vn/du-lieu/GVR-3053113/gvr-bien-ban-hop-nghi-quyet-dhdcd-bat-thuong-nam-2026.chn",
-  "https://cafef.vn/du-lieu/VNM-3053463/vnm-nghi-quyet-hdqt-thong-qua-tai-lieu-hop-dhdcd-bat-thuong.chn"
+  "https://cafef.vn/du-lieu/VNM-3053463/vnm-nghi-quyet-hdqt-thong-qua-tai-lieu-hop-dhdcd-bat-thuong.chn",
+  "https://cafef.vn/du-lieu/ANT-3054009/ant-nghi-quyet-hdqt-ve-viec-tiep-nhan-don-tu-nhiem-cua-thanh-vien-hdqt-va-trinh-dhdcdbt-thong-qua.chn",
+  "https://cafef.vn/du-lieu/AGR-3054003/agr-nghi-quyet-hdqt-ve-viec-thay-doi-von-dieu-le-sau-phat-hanh-tra-co-tuc-nam-2025.chn"
  ]
 }
