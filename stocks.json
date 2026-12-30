@@ -1,6 +1,6 @@
 {
  "schema": 2,
- "updated": "2026-12-30T04:51+07:00",
+ "updated": "2026-12-30T13:33+07:00",
  "events": [
   {
    "code": "CDG",
@@ -106,7 +106,7 @@
   {
    "code": "QNS",
    "ex": "2027-01-08",
-   "estimated": true,
+   "estimated": false,
    "record": "2027-01-11",
    "url": "https://vsdc.vn/vi/ad/204430",
    "cash": 1000.0,
@@ -129,6 +129,15 @@
    "url": "https://vsdc.vn/vi/ad/204447",
    "cash": 500.0,
    "pay": "2027-01-29"
+  },
+  {
+   "code": "HNP",
+   "ex": "2027-01-18",
+   "estimated": true,
+   "record": "2027-01-19",
+   "url": "https://vsdc.vn/vi/ad/204492",
+   "cash": 700.0,
+   "pay": "2027-01-27"
   },
   {
    "code": "NBT",
@@ -182,6 +191,10 @@
    "state": "Đi ngang",
    "week": "2026-12-25"
   },
+  "HNP": {
+   "state": "Giảm",
+   "week": "2026-12-25"
+  },
   "ICN": {
    "state": "Giảm",
    "week": "2026-12-25"
@@ -219,6 +232,7 @@
  "seen": [
   "https://cafef.vn/du-lieu/G36-3052675/g36-nghi-quyet-dai-hoi-dong-co-dong-bat-thuong-nam-2026.chn",
   "https://cafef.vn/du-lieu/PEQ-3052651/peq-tai-lieu-hop-dai-hoi-dong-co-dong.chn",
-  "https://cafef.vn/du-lieu/GVR-3053113/gvr-bien-ban-hop-nghi-quyet-dhdcd-bat-thuong-nam-2026.chn"
+  "https://cafef.vn/du-lieu/GVR-3053113/gvr-bien-ban-hop-nghi-quyet-dhdcd-bat-thuong-nam-2026.chn",
+  "https://cafef.vn/du-lieu/VNM-3053463/vnm-nghi-quyet-hdqt-thong-qua-tai-lieu-hop-dhdcd-bat-thuong.chn"
  ]
 }
