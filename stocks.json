@@ -1,6 +1,6 @@
 {
  "schema": 2,
- "updated": "2026-12-31T00:02+07:00",
+ "updated": "2026-12-31T13:25+07:00",
  "events": [
   {
    "code": "CDG",
@@ -158,6 +158,15 @@
    "pay": "2027-02-01"
   },
   {
+   "code": "VWS",
+   "ex": "2027-01-20",
+   "estimated": true,
+   "record": "2027-01-21",
+   "url": "https://vsdc.vn/vi/ad/204514",
+   "cash": 800.0,
+   "pay": "2027-01-28"
+  },
+  {
    "code": "PSD",
    "ex": "2027-01-25",
    "estimated": true,
@@ -208,6 +217,10 @@
    "state": "Giảm",
    "week": "2026-12-25"
   },
+  "KHD": {
+   "state": "Đi ngang",
+   "week": "2026-12-25"
+  },
   "NBT": {
    "state": "Tăng",
    "week": "2026-12-25"
@@ -235,6 +248,10 @@
   "VSC": {
    "state": "Giảm",
    "week": "2026-12-25"
+  },
+  "VWS": {
+   "state": "Đi ngang",
+   "week": "2026-12-25"
   }
  },
  "plans": [],
@@ -244,6 +261,7 @@
   "https://cafef.vn/du-lieu/GVR-3053113/gvr-bien-ban-hop-nghi-quyet-dhdcd-bat-thuong-nam-2026.chn",
   "https://cafef.vn/du-lieu/VNM-3053463/vnm-nghi-quyet-hdqt-thong-qua-tai-lieu-hop-dhdcd-bat-thuong.chn",
   "https://cafef.vn/du-lieu/ANT-3054009/ant-nghi-quyet-hdqt-ve-viec-tiep-nhan-don-tu-nhiem-cua-thanh-vien-hdqt-va-trinh-dhdcdbt-thong-qua.chn",
-  "https://cafef.vn/du-lieu/AGR-3054003/agr-nghi-quyet-hdqt-ve-viec-thay-doi-von-dieu-le-sau-phat-hanh-tra-co-tuc-nam-2025.chn"
+  "https://cafef.vn/du-lieu/AGR-3054003/agr-nghi-quyet-hdqt-ve-viec-thay-doi-von-dieu-le-sau-phat-hanh-tra-co-tuc-nam-2025.chn",
+  "https://cafef.vn/du-lieu/LGL-3054357/lgl-nghi-quyet-hdqt-thong-qua-viec-tam-hoan-chi-tra-co-tuc-nam-2025-bang-tien-lan-thu-2.chn"
  ]
 }
