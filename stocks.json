@@ -1,6 +1,6 @@
 {
  "schema": 2,
- "updated": "2027-01-01T13:58+07:00",
+ "updated": "2027-01-02T00:27+07:00",
  "events": [
   {
    "code": "CDG",
@@ -178,80 +178,80 @@
  ],
  "weekly": {
   "ACL": {
-   "state": "Đi ngang",
-   "week": "2026-12-25"
+   "state": "Giảm",
+   "week": "2026-12-31"
   },
   "APF": {
-   "state": "Đi ngang",
-   "week": "2026-12-25"
+   "state": "Tăng",
+   "week": "2026-12-31"
   },
   "CDG": {
-   "state": "Đi ngang",
-   "week": "2026-12-25"
+   "state": "Tăng",
+   "week": "2026-12-31"
   },
   "DLT": {
    "state": "Đi ngang",
-   "week": "2026-12-25"
+   "week": "2026-12-31"
   },
   "DPH": {
    "state": "Đi ngang",
-   "week": "2026-12-25"
+   "week": "2026-12-31"
   },
   "HAM": {
    "state": "Giảm",
-   "week": "2026-12-25"
+   "week": "2026-12-31"
   },
   "HC3": {
    "state": "Đi ngang",
-   "week": "2026-12-25"
+   "week": "2026-12-31"
   },
   "HNA": {
-   "state": "Đi ngang",
-   "week": "2026-12-25"
+   "state": "Giảm",
+   "week": "2026-12-31"
   },
   "HNP": {
-   "state": "Giảm",
-   "week": "2026-12-25"
+   "state": "Đi ngang",
+   "week": "2026-12-31"
   },
   "ICN": {
-   "state": "Giảm",
-   "week": "2026-12-25"
+   "state": "Đi ngang",
+   "week": "2026-12-31"
   },
   "KHD": {
    "state": "Đi ngang",
-   "week": "2026-12-25"
+   "week": "2026-12-31"
   },
   "NBT": {
-   "state": "Tăng",
-   "week": "2026-12-25"
+   "state": "Đi ngang",
+   "week": "2026-12-31"
   },
   "PSD": {
    "state": "Giảm",
-   "week": "2026-12-25"
+   "week": "2026-12-31"
   },
   "QNS": {
    "state": "Đi ngang",
-   "week": "2026-12-25"
+   "week": "2026-12-31"
   },
   "RTB": {
-   "state": "Đi ngang",
-   "week": "2026-12-25"
+   "state": "Giảm",
+   "week": "2026-12-31"
   },
   "TNG": {
    "state": "Giảm",
-   "week": "2026-12-25"
+   "week": "2026-12-31"
   },
   "TVD": {
-   "state": "Tăng",
-   "week": "2026-12-25"
+   "state": "Giảm",
+   "week": "2026-12-31"
   },
   "VSC": {
    "state": "Giảm",
-   "week": "2026-12-25"
+   "week": "2026-12-31"
   },
   "VWS": {
    "state": "Đi ngang",
-   "week": "2026-12-25"
+   "week": "2026-12-31"
   }
  },
  "plans": [],
